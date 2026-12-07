@@ -21,6 +21,8 @@ const nativeCommands = new Set([
   "verify",
   "merge",
   "release",
+  "goal",
+  "agent",
   "run",
   "task",
   "hook",

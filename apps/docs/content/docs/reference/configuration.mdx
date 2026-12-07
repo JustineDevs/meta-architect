@@ -13,3 +13,9 @@ description: The environment values that affect a normal setup.
 
 Keep secrets in the shell environment or an approved secret manager. Do not
 commit them to project files.
+
+The normal precedence is explicit environment variables, project `.env.local`,
+project `.env`, then the owner-only credential file created by
+`ma auth typesafe`. Run `ma auth typesafe --status` to inspect the selected
+source without printing the key. See [getting started](/docs/getting-started) for
+the first setup and [security](/docs/operations/security) for the boundary.

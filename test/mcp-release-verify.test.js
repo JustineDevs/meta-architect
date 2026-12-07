@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import test from "node:test";
 
 const root = process.cwd();
 const verifier = path.join(root, "scripts", "mcp-release-verify.mjs");
+const packageVersion = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version;
 
 async function runVerifier(version) {
   const server = http.createServer((_request, response) => {
@@ -31,9 +33,12 @@ async function runVerifier(version) {
 }
 
 test("MCP release verifier accepts the package version", async () => {
-  const result = await runVerifier("0.15.3");
+  const result = await runVerifier(packageVersion);
   assert.equal(result.exitCode, 0, result.stderr);
-  assert.match(result.stdout, /"serverVersion":"0\.15\.3"/);
+  assert.match(
+    result.stdout,
+    new RegExp(`"serverVersion":"${packageVersion.replaceAll(".", "\\.")}"`),
+  );
 });
 
 test("MCP release verifier rejects version drift", async () => {
