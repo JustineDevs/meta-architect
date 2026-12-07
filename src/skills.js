@@ -2176,6 +2176,45 @@ export async function runMaestro(options = {}) {
   );
 }
 
+export async function runMaestroAutonomously({ maxSteps = 8, ...options } = {}) {
+  if (!Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > 32) {
+    throw new Error("maxSteps must be an integer between 1 and 32");
+  }
+  const steps = [];
+  let previousProgress = null;
+
+  for (let step = 1; step <= maxSteps; step += 1) {
+    const before = await loadReleaseState();
+    const beforeProgress = releaseProgressFingerprint(before);
+    const result = await runMaestro(options);
+    const after = await loadReleaseState();
+    const afterProgress = releaseProgressFingerprint(after);
+    const registry = await loadManagerRunRegistry();
+    const latest = registry.runs.at(-1) ?? null;
+    const progressChanged = beforeProgress !== afterProgress;
+    steps.push({
+      step,
+      progressChanged,
+      state: latest?.state ?? null,
+      nextAction: latest?.nextAction ?? null,
+      executionStatus: result?.executionResult?.status ?? null,
+    });
+
+    if (result?.executionResult?.status === "completed" || after.build_status === "DONE") {
+      return { status: "completed", steps };
+    }
+    if (latest && ["blocked", "waiting-review", "failed", "cancelled"].includes(latest.state)) {
+      return { status: latest.state, steps };
+    }
+    if (!progressChanged && previousProgress === afterProgress) {
+      return { status: "blocked", reason: "Maestro made no new gate progress", steps };
+    }
+    previousProgress = afterProgress;
+  }
+
+  return { status: "bounded", reason: `Reached the ${maxSteps}-step autonomous limit`, steps };
+}
+
 async function runInitUnlocked({
   refresh = false,
   obsidianVault = process.env.MA_OBSIDIAN_VAULT,

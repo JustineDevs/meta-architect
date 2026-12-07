@@ -61,6 +61,11 @@ import {
 import { purgeRedactionVault } from "../src/runtime/redaction-gateway.js";
 import { createRuntimeSummary, loadRuntimeSnapshot } from "../src/runtime/runtime-state.js";
 import { migrateSchemas } from "../src/runtime/schema-migrations.js";
+import {
+  buildVendorInvocation,
+  listVendorCapabilities,
+  runVendorInvocation,
+} from "../src/runtime/vendor-orchestration.js";
 import { rollbackSetup } from "../src/setup-lifecycle.js";
 import {
   ensureSkillsInstalled,
@@ -75,6 +80,7 @@ import {
   runIdea,
   runInit,
   runMaestro,
+  runMaestroAutonomously,
   runSage,
   runVet,
   runVibe,
@@ -113,9 +119,17 @@ function printUsage() {
   );
   console.log("  ma sdk-path");
   console.log("  ma status [--maestro-view]");
+  console.log(
+    "  ma goal <goal> [--vendor <id>] [--mode goal|ultragoal] [--worker <id>] [--dry-run]",
+  );
+  console.log("  ma agent capabilities [--json]");
+  console.log(
+    "  ma agent goal|spawn <goal> [--vendor <id>] [--mode goal|ultragoal] [--worker <id>] [--dry-run]",
+  );
   console.log("  ma verify --architect|--agents-live [--json]");
   console.log("  ma conformance [--json] [--live]");
-  console.log("  ma run $maestro|$arch|$sage|$flow|$vet|$vibe|$build [--auto-heal] [--parallel]");
+  console.log("  ma run $maestro [--autonomous] [--max-steps <n>] [--auto-heal] [--parallel]");
+  console.log("  ma run $arch|$sage|$flow|$vet|$vibe|$build");
   console.log(
     "  ma task add <goal> [--priority <level>] [--depends-on <id,...>] [--label <name>] [--deadline <ISO>] [--workspace <abs>] [--mutation-mode <mode>] [--allow-path <path,...>] [--command <json>] [--verify <json>]",
   );
@@ -147,6 +161,8 @@ function printCommandHelp(command) {
     codex: "ma codex inventory [--json] [--select <task>] [--no-write]",
     verify: "ma verify --architect|--agents-live [--json]",
     auth: "ma auth typesafe [--stdin|--status|--clear]",
+    goal: "ma goal <goal> [--vendor <id>] [--mode goal|ultragoal] [--worker <id>] [--dry-run]",
+    agent: "ma agent capabilities|goal|spawn ...",
     task: "ma task add|bulk|list|run|cancel ...",
   };
   console.log(help[command] ?? `No command-specific help is available for '${command}'.`);
@@ -333,6 +349,54 @@ async function runTaskCommand(rest) {
 function getOptionValue(args, name) {
   const index = args.indexOf(name);
   return index === -1 ? undefined : args[index + 1];
+}
+
+function collectGoal(args) {
+  const valueFlags = new Set(["--vendor", "--mode", "--worker"]);
+  return args
+    .filter((value, index) => {
+      if (valueFlags.has(args[index - 1])) return false;
+      return !valueFlags.has(value) && !value.startsWith("--");
+    })
+    .join(" ")
+    .trim();
+}
+
+async function runVendorGoalCommand(rest, { action = "goal" } = {}) {
+  if (action === "capabilities") {
+    const result = listVendorCapabilities();
+    if (rest.includes("--json")) console.log(JSON.stringify(result, null, 2));
+    else {
+      for (const capability of result) {
+        console.log(
+          `${capability.agent}: ${capability.installed ? "installed" : "not installed"}; dispatch=${capability.dispatch}`,
+        );
+      }
+    }
+    return;
+  }
+
+  const goal = collectGoal(rest);
+  if (!goal) throw new Error("Usage: ma goal <goal> [--vendor <id>] [--mode goal|ultragoal]");
+  const vendor = getOptionValue(rest, "--vendor") ?? process.env.MA_AGENT ?? "codex";
+  const mode = getOptionValue(rest, "--mode") ?? "goal";
+  const worker = getOptionValue(rest, "--worker");
+  const invocation = buildVendorInvocation({ agentType: vendor, goal, mode, worker });
+
+  if (rest.includes("--dry-run")) {
+    console.log(JSON.stringify({ action, ...invocation }, null, 2));
+    return;
+  }
+  if (!invocation.supported) {
+    throw new Error(`Vendor orchestration is unsupported for ${vendor}: ${invocation.reason}`);
+  }
+  if (!invocation.command) {
+    throw new Error(`Vendor executable is not installed or configured for ${invocation.agent}`);
+  }
+  console.error(
+    `Maestro dispatching ${action} through ${invocation.agent} (${invocation.dispatch})`,
+  );
+  process.exitCode = runVendorInvocation(invocation, { cwd: process.cwd() });
 }
 
 function runHook(name) {
@@ -634,6 +698,22 @@ async function main() {
 
   if (command === "hook") {
     runHook(arg);
+    return;
+  }
+
+  if (command === "goal") {
+    await runVendorGoalCommand(rest);
+    return;
+  }
+
+  if (command === "agent") {
+    const [agentAction = "capabilities", ...agentArgs] = rest;
+    if (!["capabilities", "goal", "spawn"].includes(agentAction)) {
+      throw new Error("Usage: ma agent capabilities|goal|spawn ...");
+    }
+    await runVendorGoalCommand(agentAction === "capabilities" ? rest : agentArgs, {
+      action: agentAction,
+    });
     return;
   }
 
@@ -1073,10 +1153,18 @@ async function main() {
   }
 
   if (command === "run" && arg === "$maestro") {
-    await runMaestro({
+    const options = {
       autoHeal: rest.includes("--auto-heal"),
       parallel: rest.includes("--parallel"),
-    });
+    };
+    if (rest.includes("--autonomous")) {
+      const rawMaxSteps = getOptionValue(rest, "--max-steps");
+      const maxSteps = rawMaxSteps === undefined ? 8 : Number(rawMaxSteps);
+      const result = await runMaestroAutonomously({ ...options, maxSteps });
+      console.log(`$maestro autonomous ${result.status} after ${result.steps.length} step(s)`);
+      return;
+    }
+    await runMaestro(options);
     console.log("$maestro complete");
     return;
   }
