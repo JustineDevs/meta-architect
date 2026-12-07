@@ -1,4 +1,4 @@
-# Meta-Architect v0.15.4
+# Meta-Architect v0.15.5
 
 ## Summary
 
@@ -17,14 +17,14 @@ This patch release ships:
   the hosted docs site;
 - a complete skill-installation guide that explains npm, plugin, and external
   index source-of-truth boundaries;
-- package, plugin, MCP, docs, and release surfaces aligned to `v0.15.4`.
+- package, plugin, MCP, docs, and release surfaces aligned to `v0.15.5`.
 
 Target package state:
-- npm package: `@jstn-sdk/ma@0.15.4`
+- npm package: `@jstn-sdk/ma@0.15.5`
 - npm registry state: verified by the release publication workflow, not asserted by this source file
-- publishability note: `0.15.3` is already published, so `0.15.4` is the next publishable package line
-- release tag: `v0.15.4`
-- GitHub release: pending publish for `v0.15.4`
+- publishability note: `0.15.4` is already published, so `0.15.5` is the next publishable package line
+- release tag: `v0.15.5`
+- GitHub release: pending publish for `v0.15.5`
 
 ## Verification
 
@@ -35,7 +35,7 @@ Target package state:
 - `npm run linux:packages:smoke`
 - `npm run release:assets`
 - `npm run release:assets:generate` followed by `npm run release:assets` publishes and verifies `SHA256SUMS`, an SPDX SBOM, and `release-summary.json` alongside every asset.
-- `npm run live:regression -- --output docs/qa/live-regression-0.15.4.json` with `TYPESAFE_API_KEY` validates the real provider and mutation boundary before the release job publishes assets.
+- `npm run live:regression -- --output docs/qa/live-regression-0.15.5.json` with `TYPESAFE_API_KEY` validates the real provider and mutation boundary before the release job publishes assets.
 - Release binaries are generated in CI and published to the GitHub Release; `dist/` is intentionally not tracked, so stale versioned files cannot accumulate in Git.
 - `npm publish --dry-run --access public --ignore-scripts`
 - installed-package setup and launch smoke
@@ -51,12 +51,12 @@ This release is only considered real if:
 - helper skills stay non-gating and Meta-Architect-owned
 - the gated workflow remains coherent from `$arch` to `$build`
 - native playbooks and support-bundle references load correctly
-- release docs, changelog, package metadata, and workflows all remain aligned to `v0.15.4`
-- every `v0.15.4` issue in `docs/qa/release-issue-gates-0.15.4.json` is marked `passed` with implementation, verification, and production evidence
+- release docs, changelog, package metadata, and workflows all remain aligned to `v0.15.5`
+- every `v0.15.5` issue in `docs/qa/release-issue-gates-0.15.5.json` is marked `passed` with implementation, verification, and production evidence
 - the live regression evidence records a real Jev decision, completed source mutation, passing verification, completed execution receipt, and zero disallowed files
 
 Current release-readiness state:
-- `docs/qa/release-issue-gates-0.15.4.json` records all tracked `v0.15.4` issues as `passed` with implementation, verification, production proof, and labels
+- `docs/qa/release-issue-gates-0.15.5.json` records all tracked `v0.15.5` issues as `passed` with implementation, verification, production proof, and labels
 - local release gates passed before publish and must remain green for any follow-up PR
 - npm and GitHub publication: verify with the release workflow and registry/release checks after publishing
 - hosted MCP publication: run `npm run mcp:release:verify` after deploying `mcp/meta-architect-mcp`; it must report the same version as `package.json`

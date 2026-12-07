@@ -9,14 +9,14 @@ import {
 
 test("only dev can promote to the release branch", () => {
   assert.equal(rejectsDirectProdPromotion("feature/ui"), true);
-  assert.equal(rejectsDirectProdPromotion("release/0.15.4"), true);
+  assert.equal(rejectsDirectProdPromotion("release/0.15.5"), true);
   assert.equal(rejectsDirectProdPromotion("dev"), false);
   assert.equal(validateReleaseOrigin("feature/ui"), false);
 });
 
 test("dev is the only valid release origin", () => {
   assert.equal(validateReleaseOrigin("dev"), true);
-  assert.equal(validateReleaseOrigin("release/0.15.4"), false);
+  assert.equal(validateReleaseOrigin("release/0.15.5"), false);
   assert.equal(validateReleaseOrigin("main"), false);
 });
 

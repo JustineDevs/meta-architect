@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Meta-Architect gated workflow skills for Claude Code.",
-    "version": "0.15.4"
+    "version": "0.15.5"
   },
   "plugins": [
     {
