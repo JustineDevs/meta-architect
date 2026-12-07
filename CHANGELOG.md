@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.15.5
+
+- Release line prepared automatically for v0.15.5.
+
 ## v0.15.4
 
 - Expands Maestro's vendor orchestration contract so supported hosts can expose

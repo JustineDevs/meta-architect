@@ -15,5 +15,5 @@ test("release operations reject unsafe branch arguments", () => {
 
 test("release operations reject every non-canonical branch transition", () => {
   assert.throws(() => getGitOperation("feature/ui", "dev"), /only the dev -> main/);
-  assert.throws(() => getGitOperation("dev", "release/0.15.4"), /only the dev -> main/);
+  assert.throws(() => getGitOperation("dev", "release/0.15.5"), /only the dev -> main/);
 });

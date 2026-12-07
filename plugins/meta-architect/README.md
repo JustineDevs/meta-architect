@@ -4,7 +4,7 @@ This directory is the installable Meta-Architect plugin surface. It packages
 the skills and plugin metadata needed by supported agent hosts. It is not the
 repository README, CLI runtime, or MCP server documentation.
 
-Current release line: `v0.15.4` · package: `@jstn-sdk/ma@0.15.4`
+Current release line: `v0.15.5` · package: `@jstn-sdk/ma@0.15.5`
 
 ## What this plugin contains
 
@@ -19,7 +19,7 @@ Current release line: `v0.15.4` · package: `@jstn-sdk/ma@0.15.4`
 - the bundled MCP metadata in [`.mcp.json`](./.mcp.json)
 
 The plugin version follows the repository release line. The current release is
-`v0.15.4`.
+`v0.15.5`.
 
 ## What this plugin does not contain
 
