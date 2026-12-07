@@ -118,6 +118,40 @@ pre {
   width: max-content;
 }
 
+#nd-sidebar > div:last-child {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-inline: 0.75rem;
+}
+
+#nd-sidebar .deepwiki-badge {
+  order: -1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: color-mix(in oklch, var(--secondary) 72%, transparent);
+  color: var(--muted-foreground);
+  padding: 0 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#nd-sidebar .deepwiki-badge:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
 #nd-sidebar {
   border-inline-end-color: var(--border);
 }

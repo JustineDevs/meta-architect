@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Meta-Architect host surfaces</title>
+  <desc id="desc">One canonical Maestro workflow is installed into the native surface of each supported AI coding host.</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker></defs>
+  <rect width="1200" height="560" rx="24" fill="#f8fafc"/>
+  <text x="60" y="68" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="700" fill="#0f172a">One workflow, native host surfaces</text>
+  <text x="60" y="102" font-family="Inter,Arial,sans-serif" font-size="17" fill="#475569">The host changes the doorway; Maestro keeps the decision and evidence contract the same.</text>
+  <rect x="430" y="185" width="340" height="150" rx="22" fill="#0f172a"/>
+  <text x="600" y="235" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#fff">Maestro</text>
+  <text x="600" y="274" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" fill="#cbd5e1">inspect → choose → verify</text>
+  <text x="600" y="303" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" fill="#cbd5e1">same gates, same receipts</text>
+  <g font-family="Inter,Arial,sans-serif" text-anchor="middle" fill="#0f172a">
+    <rect x="70" y="170" width="240" height="85" rx="16" fill="#dbeafe" stroke="#60a5fa" stroke-width="2"/><text x="190" y="205" font-size="21">Codex</text><text x="190" y="231" font-size="15">$maestro</text>
+    <rect x="70" y="365" width="240" height="85" rx="16" fill="#fce7f3" stroke="#f472b6" stroke-width="2"/><text x="190" y="400" font-size="21">Claude Code</text><text x="190" y="426" font-size="15">native command / prompt</text>
+    <rect x="890" y="170" width="240" height="85" rx="16" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/><text x="1010" y="205" font-size="21">Cursor</text><text x="1010" y="231" font-size="15">agent prompt</text>
+    <rect x="890" y="365" width="240" height="85" rx="16" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/><text x="1010" y="400" font-size="21">Other hosts</text><text x="1010" y="426" font-size="15">portable adapter</text>
+  </g>
+  <g stroke="#334155" stroke-width="3" marker-end="url(#arrow)"><path d="M310 212h110"/><path d="M310 407h110"/><path d="M780 212h110"/><path d="M780 407h110"/></g>
+  <rect x="310" y="490" width="580" height="44" rx="22" fill="#e2e8f0"/>
+  <text x="600" y="518" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" fill="#334155">Run ma setup to detect and install the matching surface.</text>
+</svg>

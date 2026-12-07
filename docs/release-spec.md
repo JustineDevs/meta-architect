@@ -1,13 +1,13 @@
-# v0.15.3 Requirements & Rules
+# v0.15.4 Requirements & Rules
 
 ## Production definition
 
-Meta-Architect `v0.15.3` is production only when:
+Meta-Architect `v0.15.4` is production only when:
 1. the package/install surface works
 2. the in-session skill workflow from `$arch` through `$build` works
 3. the release evidence matches the actual package and git tag
 
-## What `v0.15.3` must have
+## What `v0.15.4` must have
 
 ### 1. Canonical package/runtime path
 
@@ -54,16 +54,16 @@ Canonical state files:
 
 ### 4. Required release evidence
 
-- `package.json` version `0.15.3`
-- git tag `v0.15.3`
+- `package.json` version `0.15.4`
+- git tag `v0.15.4`
 - `RELEASE.md`
 - `CHANGELOG.md`
-- `docs/qa/release-readiness-0.15.3.md`
-- `docs/qa/release-issue-gates-0.15.3.json`
+- `docs/qa/release-readiness-0.15.4.md`
+- `docs/qa/release-issue-gates-0.15.4.json`
 - green `npm run release:check`
-- GitHub release asset `meta-architect_0.15.3_all.deb`
-- GitHub release asset `meta-architect-0.15.3-1-any.pkg.tar.xz`
-- GitHub release asset `meta-architect-0.15.3-1.noarch.rpm`
+- GitHub release asset `meta-architect_0.15.4_all.deb`
+- GitHub release asset `meta-architect-0.15.4-1-any.pkg.tar.xz`
+- GitHub release asset `meta-architect-0.15.4-1.noarch.rpm`
 - green `npm run linux:packages:build`
 - green `npm run linux:packages:smoke`
 - green `npm run release:assets`
@@ -115,7 +115,7 @@ Every open issue assigned to this release must be represented in the versioned r
 
 Production pass rule:
 - issue status must be `passed`
-- issue milestone must match `v0.15.3`
+- issue milestone must match `v0.15.4`
 - implementation evidence must be present
 - verification evidence must be present
 - production evidence must be present

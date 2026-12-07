@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Meta-Architect evidence flow</title>
+  <desc id="desc">Project inputs are inspected, checked, and recorded as receipts before a gate can move forward.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-opacity=".14"/></filter>
+  </defs>
+  <rect width="1200" height="560" rx="24" fill="#f8fafc"/>
+  <text x="60" y="68" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="700" fill="#0f172a">Evidence turns work into a safe next step</text>
+  <text x="60" y="102" font-family="Inter,Arial,sans-serif" font-size="17" fill="#475569">Fresh project facts are checked, recorded, and used to keep the next gate honest.</text>
+  <g filter="url(#shadow)">
+    <rect x="70" y="175" width="220" height="190" rx="18" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+    <rect x="350" y="175" width="220" height="190" rx="18" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+    <rect x="630" y="175" width="220" height="190" rx="18" fill="#fff7ed" stroke="#fb923c" stroke-width="2"/>
+    <rect x="910" y="175" width="220" height="190" rx="18" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+  </g>
+  <g font-family="Inter,Arial,sans-serif" fill="#0f172a" text-anchor="middle">
+    <text x="180" y="220" font-size="23">1. Inspect</text><text x="180" y="260" font-size="16">source files</text><text x="180" y="286" font-size="16">fresh tests</text><text x="180" y="312" font-size="16">current .ma state</text>
+    <text x="460" y="220" font-size="23">2. Check</text><text x="460" y="260" font-size="16">lane contract</text><text x="460" y="286" font-size="16">dependencies</text><text x="460" y="312" font-size="16">approval boundary</text>
+    <text x="740" y="220" font-size="23">3. Record</text><text x="740" y="260" font-size="16">decision</text><text x="740" y="286" font-size="16">receipt</text><text x="740" y="312" font-size="16">remaining risk</text>
+    <text x="1020" y="220" font-size="23">4. Gate</text><text x="1020" y="260" font-size="16">move forward</text><text x="1020" y="286" font-size="16">or stop safely</text><text x="1020" y="312" font-size="16">with a reason</text>
+  </g>
+  <g stroke="#334155" stroke-width="3" marker-end="url(#arrow)"><path d="M290 270h55"/><path d="M570 270h55"/><path d="M850 270h55"/></g>
+  <rect x="280" y="435" width="640" height="58" rx="29" fill="#0f172a"/>
+  <text x="600" y="472" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" fill="#fff">No receipt, no readiness claim.</text>
+</svg>

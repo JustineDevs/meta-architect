@@ -1,0 +1,39 @@
+---
+title: Install the complete skill set
+description: Use the current Meta-Architect package instead of a partial registry listing.
+---
+
+Meta-Architect ships eleven skills: six gated lanes, four helpers, and Maestro.
+They live in the npm package and the repository plugin bundle. The CLI also
+installs the host-specific project surface that your agent can load.
+
+## Recommended install
+
+```bash
+npm install --global @jstn-sdk/ma@latest
+ma --version
+ma setup
+ma doctor
+```
+
+Run `ma doctor` from the project where you want to work. It reports the
+detected host, the installed skill surface, and missing optional capabilities.
+
+## Why a registry page can look different
+
+External skill directories index GitHub repositories on their own schedule.
+They may show a partial list or older descriptions while the repository and npm
+package already contain newer skills. That page is not the source of truth for
+the Meta-Architect runtime.
+
+Use these sources when you need the complete release:
+
+| Need | Use |
+| --- | --- |
+| CLI and runtime | [npm package](https://www.npmjs.com/package/@jstn-sdk/ma) |
+| Portable plugin | [GitHub plugin bundle](https://github.com/JustineDevs/meta-architect/tree/main/plugins/meta-architect) |
+| Skill source | [Repository skills](https://github.com/JustineDevs/meta-architect/tree/main/skills) |
+| Public docs | [ma.jstn.site](https://ma.jstn.site/docs) |
+
+Do not mix a registry's partial skill files with the installed runtime. Install
+one complete source, then run `ma doctor` to verify it.
