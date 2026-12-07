@@ -7,6 +7,19 @@ Meta-Architect is a workflow layer. Your AI agent still writes and edits the
 code. Meta-Architect decides what should happen next and checks whether the
 result is ready to move forward.
 
+![How Maestro moves from one goal to verified work](/maestro-workflow.svg)
+
+### A simple way to think about it
+
+Imagine a store manager handling a custom order. The customer gives the desired
+result. The manager checks what is already in stock, sends the request to the
+right worker, checks the finished item, and records the handoff. If payment,
+identity, or a special approval is needed, the manager pauses instead of
+guessing.
+
+Maestro does the same for a software task. The agent remains the worker.
+Meta-Architect keeps the handoffs and evidence visible.
+
 ## The loop
 
 1. **Inspect** the project and current state.
@@ -16,6 +29,11 @@ result is ready to move forward.
 5. **Record** the decision and evidence in `.ma/`.
 
 Maestro repeats this loop. You do not need to remember a lane sequence.
+
+If `TYPESAFE_API_KEY` is available, live Jev routing is selected automatically.
+Without it, Maestro uses bounded local routing and reports that live provider
+use was not verified. Run `ma auth typesafe --status` to check the resolved
+credential source without printing the key.
 
 ## What it does not do
 

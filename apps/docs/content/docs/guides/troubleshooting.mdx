@@ -15,7 +15,8 @@ ma doctor
 
 ## Missing TypeSafe credentials
 
-Live Maestro routing requires `TYPESAFE_API_KEY`:
+This is not a setup failure. Live Jev routing requires `TYPESAFE_API_KEY`, but
+the core local workflow remains available without it:
 
 ```bash
 export TYPESAFE_API_KEY="jv_live_your_key"
@@ -23,6 +24,18 @@ export TYPESAFE_API_KEY="jv_live_your_key"
 
 Run the command again after exporting the key. Do not put the key in `.env`
 files that are committed to the project.
+
+Confirm the resolved credential source without revealing the key:
+
+```bash
+ma auth typesafe --status
+```
+
+If you intentionally want local routing, run:
+
+```bash
+MAESTRO_DECISION_PROVIDER=local ma run '$maestro'
+```
 
 ## A file was not changed
 
@@ -43,3 +56,9 @@ ma doctor
 
 The stop reason should identify the missing evidence, failed check, or approval
 that is required.
+
+## A skills directory shows fewer skills
+
+Third-party skill indexes can lag behind the current npm package or repository
+plugin. Use [the complete skill installation guide](/docs/guides/skill-installation)
+and verify the installed package with `ma doctor` before replacing files.

@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.15.4
+
+- Expands Maestro's vendor orchestration contract so supported hosts can expose
+  goal and ultragoal dispatch without taking ownership of release authority.
+- Documents the vendor goal/spawn boundary and adds regression coverage for
+  safe, dry-run-first orchestration behavior.
+- Refreshes every public docs route with accurate setup, credential fallback,
+  skills-source guidance, host-surface navigation, evidence diagrams, and SEO
+  metadata including canonical URLs, Open Graph data, robots, and sitemap.
+- Adds a complete skill-installation guide that explains why third-party skill
+  indexes can lag behind the npm package and repository plugin.
+- Aligns package, plugin, MCP, docs, and release metadata to `v0.15.4`.
+
 ## v0.15.3
 
 - Makes TypeSafe optional for core workflows: Maestro uses bounded local

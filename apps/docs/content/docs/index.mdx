@@ -1,11 +1,17 @@
 ---
 title: Meta-Architect documentation
-description: A clear path from installation to verified agent work.
+description: A bounded workflow for AI coding agents, from one goal to verified work.
 ---
 
-Meta-Architect adds a visible workflow around your AI coding agent. It helps the
-agent inspect the project, make decisions, verify changes, and leave evidence
-behind.
+Meta-Architect gives an AI coding agent a visible work queue. You state the
+outcome once. Maestro checks the project, chooses the next safe lane, verifies
+the result, and leaves a receipt behind.
+
+![A plain-language view of the Meta-Architect workflow](/maestro-workflow.svg)
+
+If you are new to Meta-Architect, start with the install page. If you already
+have the CLI, jump to autonomous work. The reference pages describe the exact
+commands and state files.
 
 ## Start here
 
@@ -27,3 +33,13 @@ install -> setup -> state one goal -> Maestro chooses the next safe action
 
 The repository `docs/` directory contains deeper engineering notes. This site
 keeps the public path task-oriented and easy to scan.
+
+## Choose your path
+
+| I want to... | Read this | You will learn |
+| --- | --- | --- |
+| Install the real package | [Getting started](/docs/getting-started) | The current npm install, host setup, and credential behavior |
+| Understand the idea | [How it works](/docs/concepts/how-it-works) | The loop in plain language, with a non-technical example |
+| Use one goal | [Run autonomous work](/docs/guides/autonomous-work) | How Maestro chooses lanes without repeated prompts |
+| Use a different agent | [Agent host surfaces](/docs/concepts/host-surfaces) | What is native, portable, or unsupported |
+| Find an exact command | [CLI reference](/docs/reference/cli) | Stable commands, flags, and outputs |

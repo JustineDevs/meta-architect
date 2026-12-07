@@ -7,8 +7,8 @@
     <img src="https://img.shields.io/github/v/release/JustineDevs/meta-architect?display_name=tag&sort=semver" alt="GitHub release">
     <img src="https://img.shields.io/npm/v/%40jstn-sdk%2Fma" alt="npm version">
     <img src="https://img.shields.io/npm/dm/%40jstn-sdk%2Fma" alt="npm downloads">
-    <a href="https://badge.socket.dev/npm/package/@jstn-sdk/ma/0.15.3">
-      <img src="https://badge.socket.dev/npm/package/@jstn-sdk/ma/0.15.3" alt="Socket security">
+    <a href="https://badge.socket.dev/npm/package/@jstn-sdk/ma/0.15.4">
+      <img src="https://badge.socket.dev/npm/package/@jstn-sdk/ma/0.15.4" alt="Socket security">
     </a>
     <a href="https://security.snyk.io/package/npm/%252540jstn-sdk%25252Fma">
       <img src="https://snyk.io/test/npm/%40jstn-sdk%2Fma/badge.svg" alt="Snyk security">
@@ -38,7 +38,7 @@
 > It wraps that runtime with architecture, evidence, gate enforcement, and release-sensitive workflow control.
 > Meta-Architect is an architecture-governance and execution-verification layer that helps AI coding agents design scalable, secure, and resilient systems by making business goals, constraints, trade-offs, evidence, and quality gates explicit.
 
-<img src="https://raw.githubusercontent.com/JustineDevs/meta-architect/v0.15.3/docs/assets/DEMO_VIDEO.gif" alt="Meta-Architect demo video" width="1080">
+<img src="https://raw.githubusercontent.com/JustineDevs/meta-architect/v0.15.4/docs/assets/DEMO_VIDEO.gif" alt="Meta-Architect demo video" width="1080">
 
 <a id="setup"></a>
 
@@ -430,6 +430,11 @@ for participation and private vulnerability reporting.
       <td><a href="./docs/mcp-setup.md">MCP setup</a></td>
       <td><a href="./docs/chatgpt-integration.md">ChatGPT integration</a></td>
       <td><a href="./CONTRIBUTING.md">Contributing</a></td>
+    </tr>
+    <tr>
+      <td><a href="./docs/vendor-orchestration.md">Vendor orchestration</a></td>
+      <td><a href="./docs/agent-compat-integration-report.md">Host evidence</a></td>
+      <td><a href="./SECURITY.md">Security</a></td>
     </tr>
   </table>
   <p>

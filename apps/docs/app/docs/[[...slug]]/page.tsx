@@ -3,6 +3,7 @@ import type { MDXComponents } from "mdx/types";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { getMdxComponents } from "@/components/mdx-components";
+import { site } from "@/lib/site";
 import { source } from "@/lib/source";
 
 type PageData = {
@@ -40,5 +41,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
     | { data: Pick<PageData, "title" | "description"> }
     | undefined;
   if (!page) return {};
-  return { title: page.data.title, description: page.data.description };
+  const path = slug?.length ? `/docs/${slug.join("/")}` : "/docs";
+  return {
+    title: page.data.title,
+    description: page.data.description,
+    alternates: { canonical: `${site.url}${path}` },
+    openGraph: {
+      title: page.data.title,
+      description: page.data.description,
+      url: `${site.url}${path}`,
+      type: "article",
+    },
+  };
 }
