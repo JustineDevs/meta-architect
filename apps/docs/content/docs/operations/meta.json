@@ -1,5 +1,5 @@
 {
   "title": "Operations",
   "description": "Maintenance, safety, and release guidance.",
-  "pages": ["security", "updates", "support"]
+  "pages": ["security", "updates", "support", "mcp-setup"]
 }

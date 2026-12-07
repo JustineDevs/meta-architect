@@ -1,0 +1,97 @@
+---
+title: MCP setup
+description: Configure Meta-Architect's read-only MCP surfaces and GitMCP evidence sources.
+---
+
+Meta-Architect has two MCP use cases. The hosted endpoint provides read-only workflow guidance to an AI host. The local MCP registry gives the installed CLI access to project context and approved evidence sources.
+
+## Hosted MCP
+
+Register the production endpoint with the host you use:
+
+```text
+https://ma.jstn.site/mcp
+```
+
+Codex:
+
+```bash
+codex mcp add meta-architect --url https://ma.jstn.site/mcp
+codex mcp list
+```
+
+Claude Code:
+
+```bash
+claude mcp add --transport http meta-architect https://ma.jstn.site/mcp
+claude mcp list
+```
+
+The hosted MCP server is read-only. It does not edit the connected project, run arbitrary shell commands, or write credentials to the project.
+
+## Local evidence sources
+
+Run setup from the project directory:
+
+```bash
+ma setup
+ma doctor
+```
+
+The setup-owned files have separate responsibilities:
+
+<table>
+  <tr><th>File</th><th>Responsibility</th></tr>
+  <tr><td><code>mcp/servers.json</code></td><td>Approved repository-specific GitMCP evidence sources.</td></tr>
+  <tr><td><code>mcp/collections.json</code></td><td>Evidence categories used by the lanes.</td></tr>
+  <tr><td><code>mcp/local-capabilities.json</code></td><td>First-party in-process capabilities.</td></tr>
+  <tr><td><code>mcp/native-playbooks.json</code></td><td>Packaged playbook metadata, not an upstream source list.</td></tr>
+</table>
+
+Do not add a general documentation URL such as `https://gitmcp.io/docs` to `mcp/servers.json`. Verified evidence must point to an exact upstream repository endpoint:
+
+```text
+https://gitmcp.io/{owner}/{repo}
+```
+
+## Discovery and verification
+
+`$sage` treats discovery and verification as separate steps:
+
+1. Start with the official repository or documentation when it is already known.
+2. Use discovery sources only to find candidates.
+3. Record the exact upstream repository in `mcp/servers.json`.
+4. Check the claim against the upstream repository and official documentation.
+5. Mark the result `VERIFIED`, `PARTIAL`, or `UNVERIFIED` based on the evidence collected.
+
+Discovery alone does not unlock build work.
+
+## Remote transport limits
+
+Some GitMCP servers reject direct probes with HTTP 405 and require a host-supported MCP bridge. Meta-Architect records that as a transport blocker instead of treating the source as verified.
+
+If a trusted bridge is installed locally, configure it explicitly:
+
+```bash
+export MA_MCP_REMOTE_BRIDGE_CMD="mcp-remote {url}"
+export MA_MCP_REMOTE_BRIDGE_ALLOWLIST="mcp-remote"
+```
+
+The bridge command must be allowlisted. Timeouts are bounded by `MA_MCP_REQUEST_TIMEOUT_MS`, which defaults to 15 seconds. Run `ma doctor` before collecting live evidence.
+
+When a bridge is required but unavailable, evidence remains `PARTIAL` and Maestro keeps dependent lanes locked.
+
+## Read-only local context
+
+The local context capability exposes project information without mutation. Resources include:
+
+<table>
+  <tr><th>Resource</th><th>Purpose</th></tr>
+  <tr><td><code>context://project-index</code></td><td>Project fingerprint and file metadata.</td></tr>
+  <tr><td><code>context://freshness</code></td><td>Refresh state and changed-file evidence.</td></tr>
+  <tr><td><code>context://learning</code></td><td>Validated learning-loop state.</td></tr>
+  <tr><td><code>context://commands</code></td><td>Source-derived command information.</td></tr>
+  <tr><td><code>context://architecture</code></td><td>Bounded generated architecture context.</td></tr>
+</table>
+
+For the full repository-level policy and source-routing reference, see [`docs/mcp-setup.md`](https://github.com/JustineDevs/meta-architect/blob/main/docs/mcp-setup.md).
