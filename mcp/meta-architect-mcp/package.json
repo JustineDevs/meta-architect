@@ -26,11 +26,14 @@
     "typecheck": "mcp-use typecheck"
   },
   "dependencies": {
-    "@mcp-use/client": "^2.3.3",
-    "mcp-use": "2.7.0",
+    "@mcp-use/client": "^2.5.0",
+    "mcp-use": "2.13.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "hono": "^4.13.16"
   },
   "devDependencies": {
     "@types/node": "^22.20.0",
