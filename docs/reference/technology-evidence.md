@@ -29,7 +29,10 @@ reference source must support every claim that unlocks the evidence gate.
 The lane uses the repository-specific sources already listed in the
 [source-selection contract](../../skills/sage/references/source-selection.md)
 and the pinned source registry at [`mcp/source-registry.json`](../../mcp/source-registry.json).
-The registry records the source identity, allowed lanes, required claims, and
-GitMCP endpoint. Credit and licensing always remain with each upstream project.
+The registry records the source identity, immutable commit pin, allowed lanes,
+required claims, and GitMCP endpoint. A source is not eligible to unlock an
+evidence gate unless its registry entry contains a 40-character commit pin and
+the receipt separately proves content match and licensing. Credit and licensing
+always remain with each upstream project.
 The registry is provenance control, not a substitute for a per-technology
 capability record.

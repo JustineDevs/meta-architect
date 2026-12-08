@@ -6,6 +6,7 @@ export const sourceRegistrySchemaVersion = "1.0.0";
 const roles = new Set(["project", "authoritative", "reference", "discovery", "runtime"]);
 const evidenceRoles = new Set(["project", "authoritative", "reference"]);
 const laneIds = new Set(["arch", "sage", "flow", "vet", "vibe", "build"]);
+const commitPattern = /^[0-9a-f]{40}$/i;
 
 export function getSourceRegistryPath() {
   return path.join(getMcpRootPath(), "source-registry.json");
@@ -44,11 +45,25 @@ export function validateSourceRegistry(registry) {
     ) {
       throw new Error(`Invalid allowed lanes for source: ${source.id}`);
     }
+    if (!Array.isArray(source.requiredClaims) || source.requiredClaims.length === 0) {
+      throw new Error(`Source requires at least one claim: ${source.id}`);
+    }
+    if (
+      evidenceRoles.has(source.role) &&
+      !["source_identity", "content_match", "commit_pin", "license"].every((claim) =>
+        source.requiredClaims.includes(claim),
+      )
+    ) {
+      throw new Error(`Evidence source is missing a required claim: ${source.id}`);
+    }
     if (
       source.role === "discovery" &&
       source.requiredClaims.some((claim) => claim === "commit_pin" || claim === "content_match")
     ) {
       throw new Error(`Discovery source cannot require promotion claims: ${source.id}`);
+    }
+    if (evidenceRoles.has(source.role) && !commitPattern.test(source.commit ?? "")) {
+      throw new Error(`Evidence source requires a 40-character commit pin: ${source.id}`);
     }
     ids.add(source.id);
     repos.add(source.repo);
@@ -71,6 +86,7 @@ export function selectSourcesForLane(registry, lane, { evidenceOnly = true } = {
 export function canUnlockEvidence(source) {
   return (
     evidenceRoles.has(source?.role) &&
+    commitPattern.test(source?.commit ?? "") &&
     source?.requiredClaims?.includes("commit_pin") &&
     source?.requiredClaims?.includes("content_match")
   );

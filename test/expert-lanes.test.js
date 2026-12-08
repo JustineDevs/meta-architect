@@ -42,6 +42,21 @@ test("source registry prevents discovery sources from unlocking Sage evidence", 
   assert.equal(canUnlockEvidence(sageSources[0]), true);
 });
 
+test("evidence cannot unlock without a concrete immutable commit pin", () => {
+  const source = registry.sources.find((candidate) => candidate.role === "reference");
+  assert.equal(canUnlockEvidence({ ...source, commit: undefined }), false);
+  assert.throws(
+    () =>
+      validateSourceRegistry({
+        ...registry,
+        sources: registry.sources.map((candidate) =>
+          candidate.id === source.id ? { ...candidate, commit: undefined } : candidate,
+        ),
+      }),
+    /commit pin/,
+  );
+});
+
 test("each gated lane declares a domain-specific evidence dossier", () => {
   const expected = {
     arch: "software-architecture-guild",
@@ -59,6 +74,11 @@ test("each gated lane declares a domain-specific evidence dossier", () => {
     for (const sourceId of lane.dossierSources) {
       const source = registry.sources.find((candidate) => candidate.id === sourceId);
       assert.ok(source, `${laneId} dossier source ${sourceId} is registered`);
+      assert.equal(
+        lane.sourceRoles.includes(source.role),
+        true,
+        `${laneId} does not allow source role ${source.role}`,
+      );
       assert.equal(source.allowedLanes.includes(laneId), true);
       assert.equal(canUnlockEvidence(source), true);
     }
@@ -70,9 +90,22 @@ test("lane receipts preserve dossier provenance", () => {
     lane: "$vet",
     status: "completed",
     decision: "Require verified controls for the public API boundary",
+    evidence: [{ source: "owasp-asvs-authoritative", status: "verified" }],
   });
   assert.equal(receipt.dossier, "security-verification");
   assert.deepEqual(receipt.dossierSources, ["owasp-asvs-authoritative", "slsa-authoritative"]);
+});
+
+test("completed lane receipts cannot omit evidence", () => {
+  assert.throws(
+    () =>
+      createLaneReceipt({
+        lane: "$vet",
+        status: "completed",
+        decision: "Require verified controls for the public API boundary",
+      }),
+    /requires evidence/,
+  );
 });
 
 test("architecture glossary is bounded, structured, and explicit about evidence limits", () => {

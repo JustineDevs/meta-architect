@@ -49,7 +49,7 @@ export const expertLanes = Object.freeze([
     outputs: ["runtime-model", "failure-matrix", "integration-evidence"],
     dossier: "reliability-and-recovery",
     dossierSources: ["google-secure-reliable-systems-reference"],
-    sourceRoles: ["project", "authoritative", "runtime"],
+    sourceRoles: ["project", "authoritative", "reference", "runtime"],
     invariants: ["Failure paths are explicit", "Retries are bounded and idempotent"],
     nextLanes: ["vet", "vibe", "build"],
   },
@@ -64,7 +64,7 @@ export const expertLanes = Object.freeze([
     outputs: ["threat-model", "security-receipt", "required-controls", "residual-risks"],
     dossier: "security-verification",
     dossierSources: ["owasp-asvs-authoritative", "slsa-authoritative"],
-    sourceRoles: ["project", "authoritative", "runtime"],
+    sourceRoles: ["project", "authoritative", "reference", "runtime"],
     invariants: ["Critical findings block progress", "Secrets never enter shared receipts"],
     nextLanes: ["flow", "vibe", "build"],
   },
@@ -109,7 +109,7 @@ export const expertLanes = Object.freeze([
     outputs: ["file-change-receipt", "test-receipt", "package-receipt", "release-decision"],
     dossier: "supply-chain-readiness",
     dossierSources: ["slsa-authoritative", "google-secure-reliable-systems-reference"],
-    sourceRoles: ["project", "runtime"],
+    sourceRoles: ["project", "reference", "authoritative", "runtime"],
     invariants: ["Fresh verification is required", "Rollback is defined before release"],
     nextLanes: [],
   },
@@ -181,6 +181,9 @@ export function createLaneReceipt({
   if (!laneStatuses.has(status)) throw new Error(`Unsupported lane status: ${status}`);
   if (typeof decision !== "string" || !decision.trim())
     throw new Error("Lane decision is required");
+  if (status === "completed" && (!Array.isArray(evidence) || evidence.length === 0)) {
+    throw new Error(`Completed lane ${resolved.id} requires evidence`);
+  }
   if (!Array.isArray(outputs) || outputs.some((output) => typeof output !== "string"))
     throw new Error("Lane outputs must be a string array");
   const unsupportedOutputs = outputs.filter((output) => !resolved.outputs.includes(output));

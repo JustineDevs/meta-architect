@@ -30,6 +30,7 @@ const EXCLUDED_DIRS = new Set([
   ".turbo",
   ".vercel",
   "coverage",
+  "public",
 ]);
 const generatedRoots = new Set();
 let budgetQueue = Promise.resolve();
@@ -281,6 +282,7 @@ async function copyProjectFixtureInternal(sourceRoot, targetRoot, options = {}) 
       "--exclude=.turbo",
       "--exclude=.vercel",
       "--exclude=coverage",
+      "--exclude=public",
       "--exclude=.active",
       "--no-links",
       `${source}${path.sep}`,
