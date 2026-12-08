@@ -20,6 +20,24 @@ test("expert lane registry exposes bounded enterprise ownership", () => {
   assert.equal(getExpertLane("$build").owns.includes("file-changes"), true);
 });
 
+test("expert lane validation rejects contradictory or drifting contracts", () => {
+  const cases = [
+    [
+      "duplicate dossier source",
+      (lane) => ({ ...lane, dossierSources: [...lane.dossierSources, lane.dossierSources[0]] }),
+    ],
+    ["unsupported next lane", (lane) => ({ ...lane, nextLanes: ["missing-lane"] })],
+    [
+      "overlapping ownership",
+      (lane) => ({ ...lane, doesNotOwn: [...lane.doesNotOwn, lane.owns[0]] }),
+    ],
+  ];
+  for (const [label, mutate] of cases) {
+    const candidate = expertLanes.map((lane, index) => (index === 0 ? mutate(lane) : lane));
+    assert.throws(() => validateExpertLanes(candidate), undefined, label);
+  }
+});
+
 test("lane receipts preserve tradeoffs, assumptions, and evidence boundaries", () => {
   const receipt = createLaneReceipt({
     lane: "$arch",
