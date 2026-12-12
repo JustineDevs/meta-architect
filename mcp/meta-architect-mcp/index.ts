@@ -1,6 +1,16 @@
 import { MCPServer } from "mcp-use";
 import { z } from "zod";
 
+const deploymentHost = (() => {
+  const configuredUrl = process.env.MCP_URL?.trim();
+  if (!configuredUrl) return undefined;
+  try {
+    return new URL(configuredUrl).hostname;
+  } catch {
+    return undefined;
+  }
+})();
+
 const server = new MCPServer({
   name: "meta-architect-mcp",
   title: "Meta-Architect",
@@ -11,9 +21,10 @@ const server = new MCPServer({
     "Use the workflow tool when a user wants to turn a coding goal into a safe, evidence-backed next action. This server does not access or modify a user's repository.",
   websiteUrl: "https://ma.jstn.site",
   skills: true,
-  // Keep the public deployment bound to its canonical hostname. This enables
-  // mcp-use's Host-header validation and prevents DNS-rebinding requests from
-  // reaching the MCP handler when the server is run directly or behind an edge.
+  // Keep the public deployment bound to known hostnames. Manufact assigns a
+  // deployment hostname and exposes it as MCP_URL; include that exact hostname
+  // so the platform health check can reach the handler without disabling
+  // mcp-use's Host-header validation and DNS-rebinding protection.
   allowedHosts: [
     "ma.jstn.site",
     "calm-cloud-0d8ea.run.mcp-use.com",
@@ -22,17 +33,20 @@ const server = new MCPServer({
     "localhost:3000",
     "127.0.0.1",
     "127.0.0.1:3000",
+    ...(deploymentHost ? [deploymentHost] : []),
   ],
   // Browser clients may send Origin on MCP POST requests. Requests without an
   // Origin (the normal native-client case) remain valid, while browser origins
   // are restricted to known first-party MCP hosts.
   allowedOrigins: [
     "ma.jstn.site",
+    "calm-cloud-0d8ea.run.mcp-use.com",
     "chatgpt.com",
     "chat.openai.com",
     "platform.openai.com",
     "claude.ai",
     "www.claude.ai",
+    ...(deploymentHost ? [deploymentHost] : []),
   ],
   icons: [
     {

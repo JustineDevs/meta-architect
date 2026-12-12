@@ -6,7 +6,7 @@ This guide takes Meta-Architect from install to a green-gated skill workflow on 
 
 By the end of this guide you should be able to:
 - install Meta-Architect
-- configure MCP/GitMCP sources
+- configure read-only evidence sources and official library registries
 - run the full architecture-to-build sequence
 - understand how each gate moves
 - diagnose blocked gates
@@ -18,7 +18,7 @@ By the end of this guide you should be able to:
 - npm 10+
 - Git 2.30+
 - an MCP-capable runtime
-- network access if you want live `$sage` verification against a real GitMCP server
+- network access if you want live `$sage` verification against official registries and pinned upstream sources
 
 ## 1. Default install and launch
 
@@ -57,9 +57,11 @@ sudo dnf install ./meta-architect-<version>-1.noarch.rpm
 Default supported npm fallback:
 
 On the first interactive `ma` launch, Meta-Architect detects supported CLI and
-IDE host markers and asks once for the installation scope and targets. The
-selection is recorded in `.ma/prelaunch.json`; CI and piped/non-interactive
-launches skip the prompt and preserve the default Codex bootstrap behavior.
+IDE host markers and asks once for targets. Skills install globally by default
+so projects do not receive duplicate copies; choose `project:<targets>` only
+when this repository explicitly needs a local skill surface. The selection is
+recorded in `.ma/prelaunch.json`; CI and piped/non-interactive launches skip
+the prompt and use the global default.
 
 ```bash
 # Install
@@ -74,6 +76,16 @@ npm uninstall -g @jstn-sdk/ma
 # Remove Meta-Architect and Codex
 npm uninstall -g @jstn-sdk/ma @openai/codex
 ```
+
+When you run `ma` interactively, MA checks npm at most once per day for a newer
+release and shows the exact update command when one is available:
+
+```bash
+npm install --global @jstn-sdk/ma@latest
+```
+
+The notice is skipped in CI, tests, and non-interactive shells. Set
+`NO_UPDATE_NOTIFIER=1` when you do not want update checks on a machine.
 
 The jsDelivr CLI installer is the recommended quick-start path for POSIX shells. Linux-native distro packages remain supported release assets, and the npm path remains the canonical package install underneath the installer. The product experience is still the in-session skill workflow in [example/usage-workflow.md](../example/usage-workflow.md). The `ma` command is only a helper for starting or supporting that flow.
 
@@ -263,12 +275,12 @@ status vocabulary so their scopes remain explicit.
 
 `ma sdk-path` prints the installed packaged support-bundle root for relevant files such as prompts, MCP files, sprint files, scripts, plugin metadata, and templates.
 
-## 5. Configure MCP / GitMCP
+## 5. Configure evidence sources
 
 Edit:
-- `mcp/servers.json`
-- `mcp/collections.json`
-- `mcp/fallback.json`
+- `mcp/servers.json` for pinned upstream evidence sources
+- `mcp/library-registries.json` for official package metadata
+- `mcp/collections.json` and `mcp/fallback.json` for discovery context
 
 Minimum live example:
 
@@ -276,14 +288,16 @@ Minimum live example:
 {
   "category": "candidate",
   "repo": "owner/repo",
-  "endpoint": "https://gitmcp.io/owner/repo"
+  "endpoint": "https://gitmcp.io/owner/repo",
+  "commit": "<40-character-commit-sha>"
 }
 ```
 
 Recommended source-selection posture:
 - use the packaged native references to narrow candidate families first
-- map serious candidates to exact upstream GitMCP repo endpoints
-- verify final choices against upstream repos and official docs before treating them as approved evidence
+- map serious candidates to an exact upstream repository and immutable commit
+- use the official package registry for package identity and version metadata
+- verify final choices against pinned upstream content and official docs before treating them as approved evidence
 
 Core discovery standard:
 - use `https://ossium.live/home` to find trending OSS, curated repos, YC-backed repos, GSoC orgs, and contribution leads faster than browsing GitHub directly
@@ -292,7 +306,7 @@ Core discovery standard:
 - use `https://libraries.io/` to inspect package/dependency metadata, while remembering its public data is scraped and not validated/curated for accuracy
 - use `https://openhub.net/` to inspect project activity, contributor, popularity, and comparison signals
 - use `https://www.opensourceprojects.dev/` to inspect curated OSS selections and detailed project writeups
-- move any promising discovery result into `mcp/servers.json` as an exact upstream GitMCP repo endpoint before treating it as VERIFIED evidence
+- move any promising discovery result into `mcp/servers.json` as an exact pinned upstream source before treating it as VERIFIED evidence
 
 Useful native reference packs:
 - `skills/maestro/references/native-ingest-map.md`
@@ -302,8 +316,15 @@ Useful native reference packs:
 Canonical `$sage` order:
 - known upstream repo/docs first
 - discovery accelerators second
-- exact GitMCP repo mapping third
-- upstream repo + official-doc verification last
+- exact upstream repository and commit mapping third
+- pinned upstream content + official-doc verification last
+
+`mcp/library-registries.json` is the package lookup catalog. It is read-only and
+non-promoting: registry metadata can confirm what a package is, but `$sage`
+still requires source-backed capability and architecture claims before it can
+unlock the evidence gate. GitMCP is optional transport configuration; if its
+endpoint returns an unsupported method, `$sage` falls back to pinned GitHub
+content rather than treating the transport error as the evidence result.
 
 See [docs/mcp-setup.md](./mcp-setup.md) for endpoint policy and evidence semantics.
 
@@ -373,9 +394,9 @@ ma run '$sage'
 
 Expected effects:
 - `architecture_status` must already be approved
-- configured GitMCP endpoints are validated
+- configured evidence sources and official registry metadata are validated
 - the latest architecture summary is used as the probe query basis
-- the first configured live source is probed when live mode is enabled
+- pinned upstream content is probed when live mode is enabled
 - `.ma/evidence/sources.json` is updated
 - `evidence_status` becomes:
   - `VERIFIED` on a real successful live probe

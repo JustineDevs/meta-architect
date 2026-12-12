@@ -26,10 +26,10 @@ export function evaluateBuildGate(releaseState) {
     });
   }
 
-  if (!["LOCKED", "READY", "RUNNING"].includes(releaseState.build_status)) {
+  if (!["LOCKED", "READY", "RUNNING", "DONE"].includes(releaseState.build_status)) {
     blockers.push({
       field: "build_status",
-      expected: "LOCKED, READY, or RUNNING",
+      expected: "LOCKED, READY, RUNNING, or DONE",
       actual: releaseState.build_status,
       trigger: "$build",
     });

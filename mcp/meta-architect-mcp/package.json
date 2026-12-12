@@ -4,7 +4,7 @@
   "engines": {
     "node": ">=22.22.2"
   },
-  "version": "1.0.0",
+  "version": "0.15.5",
   "description": "an mcp-use server with React views for MCP Apps",
   "author": "mcp-use",
   "license": "MIT",
@@ -40,5 +40,6 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "typescript": "^7.0.2"
-  }
+  },
+  "schemaVersion": "0.1.0"
 }

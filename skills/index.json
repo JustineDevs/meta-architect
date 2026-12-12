@@ -37,6 +37,11 @@
       "description": "Use when the user wants the singular Meta-Architect in-session autonomous manager: choose the best next workflow step, manage the fixed gated workflow, and route bounded helper handoffs inside Codex."
     },
     {
+      "name": "profile",
+      "path": "skills/profile",
+      "description": "Use when the user needs a read-only Project DNA profile of the current project, a local codebase, or an explicitly supplied repository path."
+    },
+    {
       "name": "sage",
       "path": "skills/sage",
       "description": "Use when the user wants evidence-backed technology choices, OSS evaluation, and source-grounded validation of the stack proposed in `$arch`."

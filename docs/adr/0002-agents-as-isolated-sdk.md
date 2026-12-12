@@ -1,8 +1,8 @@
 # ADR 0002: `@jstn-sdk/agents` as Isolated Core SDK
 
-**Status:** Accepted  
-**Date:** 2026-08-22  
-**Author:** justinedevs  
+**Status:** Accepted
+**Date:** 2026-08-22
+**Author:** justinedevs
 **Deciders:** justinedevs
 
 ### Context
@@ -44,4 +44,3 @@ It includes a plugin registry for community adapters and ships with the top 10 b
 **Neutral:**
 - Meta-Architect CLI becomes a thin wrapper around the SDK
 - Other projects can build their own tools on top of the SDK
-

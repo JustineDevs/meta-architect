@@ -183,15 +183,14 @@ Meta-Architect release behavior is lane-aware:
 - stable releases keep the default `latest` behavior and public scoped access
 
 Before publish:
-1. bump version with `npm version <version> --no-git-tag-version`
-2. update changelog and release docs
+1. add a `.changeset/*.md` file with the user-facing change and release level
+2. review the Changesets release PR; it versions the package, updates the
+   changelog, and synchronizes the release surfaces
 3. run `npm run release:verify`
 4. run `npm run release:check`
-5. create and push tag `v<version>`
-6. publish the package with the correct lane behavior
-   - preferred: run `.github/workflows/npm-publish.yml` on a supported cloud runner so provenance can be generated
-   - local fallback: omit `--provenance` and publish with `npm publish --access public` or `npm publish --access public --tag <lane>`
-7. verify the resulting dist-tags with `npm view @jstn-sdk/ma version dist-tags time --json`
+5. merge the release PR; `.github/workflows/changesets.yml` publishes the
+   package and creates the `v<version>` tag and GitHub release
+6. verify the resulting dist-tags with `npm view @jstn-sdk/ma version dist-tags time --json`
 
 ## Plugin relation
 

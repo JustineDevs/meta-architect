@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">How Meta-Architect guides an AI coding task</title>
+  <desc id="desc">A simple flow from one project goal through inspect, choose, do, check, and record, with a safe stop when approval is needed.</desc>
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#111827" flood-opacity=".12"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#475569"/>
+    </marker>
+    <style>
+      .title { font: 700 28px Inter, ui-sans-serif, system-ui, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 16px Inter, ui-sans-serif, system-ui, sans-serif; fill: #64748b; }
+      .label { font: 700 17px Inter, ui-sans-serif, system-ui, sans-serif; fill: #0f172a; }
+      .body { font: 400 14px Inter, ui-sans-serif, system-ui, sans-serif; fill: #334155; }
+      .small { font: 600 12px Inter, ui-sans-serif, system-ui, sans-serif; fill: #475569; }
+    </style>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="#ffffff"/>
+  <text x="52" y="58" class="title">One goal in, verified work out</text>
+  <text x="52" y="88" class="subtitle">Maestro keeps the next step clear, records what happened, and stops when a human decision is needed.</text>
+  <g filter="url(#shadow)">
+    <rect x="52" y="145" width="190" height="132" rx="18" fill="#f4efff" stroke="#8b5cf6" stroke-width="2"/>
+    <circle cx="91" cy="187" r="20" fill="#8b5cf6"/>
+    <path d="M84 187h14M91 180v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <text x="124" y="186" class="label">Your goal</text>
+    <text x="74" y="224" class="body">“Add password reset</text>
+    <text x="74" y="245" class="body">with tests.”</text>
+  </g>
+  <text x="92" y="310" class="small">You say what outcome you want</text>
+  <path d="M242 211H294" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="249" y="195" class="small">goal</text>
+  <g filter="url(#shadow)">
+    <rect x="306" y="123" width="734" height="196" rx="22" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+    <text x="334" y="158" class="label">Maestro’s working loop</text>
+    <text x="334" y="182" class="body">It picks one safe action from the project state, then checks the result before moving on.</text>
+    <rect x="334" y="211" width="120" height="74" rx="14" fill="#e7f1ff" stroke="#60a5fa" stroke-width="2"/>
+    <text x="394" y="241" text-anchor="middle" class="label">Inspect</text>
+    <text x="394" y="261" text-anchor="middle" class="body">project + state</text>
+    <path d="M454 248H480" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="486" y="211" width="120" height="74" rx="14" fill="#e7f1ff" stroke="#60a5fa" stroke-width="2"/>
+    <text x="546" y="241" text-anchor="middle" class="label">Choose</text>
+    <text x="546" y="261" text-anchor="middle" class="body">next lane</text>
+    <path d="M606 248H632" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="638" y="211" width="120" height="74" rx="14" fill="#e8f7ef" stroke="#4ade80" stroke-width="2"/>
+    <text x="698" y="241" text-anchor="middle" class="label">Do</text>
+    <text x="698" y="261" text-anchor="middle" class="body">lane work</text>
+    <path d="M758 248H784" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="790" y="211" width="120" height="74" rx="14" fill="#e8f7ef" stroke="#4ade80" stroke-width="2"/>
+    <text x="850" y="241" text-anchor="middle" class="label">Check</text>
+    <text x="850" y="261" text-anchor="middle" class="body">tests + files</text>
+    <path d="M910 248H936" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="942" y="211" width="72" height="74" rx="14" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="978" y="241" text-anchor="middle" class="label">Log</text>
+    <text x="978" y="261" text-anchor="middle" class="body">.ma/</text>
+  </g>
+  <path d="M674 319V376" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="695" y="353" class="small">repeat while work remains</text>
+  <g filter="url(#shadow)">
+    <rect x="366" y="391" width="470" height="136" rx="18" fill="#eefbf2" stroke="#22c55e" stroke-width="2"/>
+    <circle cx="410" cy="435" r="20" fill="#22c55e"/>
+    <path d="M400 435l7 7 13-15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="448" y="433" class="label">A checked result</text>
+    <text x="400" y="470" class="body">The task advances only when the required evidence passes.</text>
+    <text x="400" y="494" class="body">You can inspect the decision and receipts at any time.</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="864" y="391" width="284" height="136" rx="18" fill="#fff7ed" stroke="#fb923c" stroke-width="2"/>
+    <text x="892" y="432" class="label">Safe stop</text>
+    <text x="892" y="462" class="body">Needs approval, credentials,</text>
+    <text x="892" y="484" class="body">destructive work, or deployment.</text>
+    <text x="892" y="510" class="small">Maestro explains why it paused.</text>
+  </g>
+  <path d="M836 458H864" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="52" y="626" class="label">Without a Jev credential</text>
+  <text x="52" y="652" class="body">Maestro still works with bounded local routing. With a TypeSafe credential, live Jev routing is used automatically.</text>
+  <text x="52" y="680" class="small">Run ma auth typesafe --status to check the resolved credential source.</text>
+</svg>

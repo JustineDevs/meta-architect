@@ -1,0 +1,16 @@
+name: Publishing checks
+
+on:
+  pull_request:
+
+permissions:
+  pull-requests: write # to comment the report on the pull request
+
+jobs:
+  checklist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: mcp-use/publishing-checks@v1
+        with:
+          api-key: ${{ secrets.MANUFACT_API_KEY }}
+          server: e6d4861f-3cab-4436-ac04-663604194f66

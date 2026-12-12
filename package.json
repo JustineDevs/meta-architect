@@ -94,10 +94,13 @@
     "linux:packages:build": "node ./scripts/build-linux-packages.mjs",
     "linux:packages:smoke": "node ./scripts/linux-package-smoke.mjs",
     "build:gate": "node ./bin/ma.js run '$build'",
+    "changeset": "changeset",
+    "changeset:version": "changeset version && npm run release:surfaces",
+    "changeset:publish": "npm run release:check && changeset publish",
     "release:meta": "node ./scripts/release-metadata.js",
-    "release:sync": "node ./scripts/release-sync.js",
-    "release:advance": "node ./scripts/release-sync.js --force --bump patch",
+    "release:surfaces": "node ./scripts/sync-release-surfaces.mjs",
     "release:verify": "node ./scripts/release-verify.js",
+    "prd:adr:audit": "node ./scripts/prd-adr-audit.mjs",
     "release:assets": "node ./.github/scripts/validate-release-assets.js",
     "release:assets:generate": "node ./.github/scripts/validate-release-assets.js --generate",
     "release:check": "npm run release:verify && npm run skills:manifest && npm run plugin:sync && npm run plugin:build:all && npm run skills:validate && npm run plugin:verify && npm run skills:pack && npm run check && npm test && npm run pack:inspect && npm run package:size",
@@ -126,9 +129,12 @@
   "packageManager": "npm@10",
   "devDependencies": {
     "@biomejs/biome": "^2.4.13",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
     "husky": "^9.1.7"
   },
   "dependencies": {
-    "@jstn-sdk/agents": "0.1.0"
+    "@jstn-sdk/agents": "0.1.0",
+    "update-notifier": "^7.3.1"
   }
 }

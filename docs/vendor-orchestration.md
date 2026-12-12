@@ -16,7 +16,7 @@ ma goal "Design the next safe change" --vendor claude-code --dry-run
 ma run '$maestro' --autonomous --max-steps 8
 ```
 
-Inspect the verified adapters before dispatching:
+Inspect the declared adapters and their local availability before dispatching:
 
 ```bash
 ma agent capabilities --json
@@ -41,7 +41,7 @@ vendor worker session or named-agent dispatch where the host supports it.
 | Continue CLI | `cn -p --format json` | headless session; Continue tool permissions remain native |
 | Aider | `aider --message` | single-shot session; no native worker-spawn contract |
 
-Hosts without a verified adapter return `unsupported`; Maestro never silently
+Hosts without a declared adapter return `unsupported`; Maestro never silently
 falls back to a different vendor. Execution also remains fail-closed when the
 selected executable is unavailable.
 
@@ -55,6 +55,8 @@ selected executable is unavailable.
   next trigger.
 - A vendor result is not proof of a completed lane until Maestro records fresh
   verification evidence.
+- A successful adapter launch is not end-to-end compatibility proof by itself;
+  the host must complete the benign acceptance scenario and produce a receipt.
 - `ma run '$maestro' --autonomous` repeats the same decision/execute/verify
   loop up to eight steps by default. It stops on completion, unchanged state,
   a blocker, a review gate, or the explicit step limit; it does not ask a
@@ -68,4 +70,5 @@ These boundaries follow the vendors' documented execution surfaces: [Codex
 CLI and app-server](https://developers.openai.com/blog/codex-as-a-platform),
 [Claude Code subagents and CLI](https://code.claude.com/docs/en/sub-agents),
 [OpenCode agents](https://opencode.ai/docs/agents), and [Gemini CLI headless
-and subagents](https://geminicli.com/docs/cli/headless/).
+and subagents](https://geminicli.com/docs/cli/headless/). The full current
+support classification is in the [vendor support matrix](./vendor-support-matrix.md).

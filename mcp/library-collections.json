@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "library_collection_catalog",
+  "policy": {
+    "readOnly": true,
+    "registryMetadataIsObservedFact": true,
+    "dossierUnlocksRecommendation": false,
+    "unverifiedClaimsRemainUnknown": true
+  },
+  "collections": [
+    {
+      "id": "javascript-libraries",
+      "ecosystems": ["javascript"],
+      "allowedLanes": ["arch", "sage", "flow", "vet", "vibe", "build"],
+      "requiredEvidence": ["official_registry", "upstream_repository", "official_documentation"]
+    },
+    {
+      "id": "python-libraries",
+      "ecosystems": ["python"],
+      "allowedLanes": ["arch", "sage", "flow", "vet", "vibe", "build"],
+      "requiredEvidence": ["official_registry", "upstream_repository", "official_documentation"]
+    },
+    {
+      "id": "rust-libraries",
+      "ecosystems": ["rust"],
+      "allowedLanes": ["arch", "sage", "flow", "vet", "vibe", "build"],
+      "requiredEvidence": ["official_registry", "upstream_repository", "official_documentation"]
+    },
+    {
+      "id": "dotnet-libraries",
+      "ecosystems": ["dotnet"],
+      "allowedLanes": ["arch", "sage", "flow", "vet", "vibe", "build"],
+      "requiredEvidence": ["official_registry", "upstream_repository", "official_documentation"]
+    }
+  ]
+}

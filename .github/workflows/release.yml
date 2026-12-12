@@ -101,10 +101,3 @@ jobs:
             dist/SHA256SUMS
             dist/sbom.spdx.json
             dist/release-summary.json
-          body_path: RELEASE.md
-
-      - name: Dispatch npm publication
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-        run: gh workflow run npm-publish.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="$RELEASE_TAG"

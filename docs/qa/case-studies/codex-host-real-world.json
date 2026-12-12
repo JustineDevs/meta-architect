@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0.0",
+  "caseStudyId": "codex-host-real-world-2026-12-12",
+  "capability": "Codex host executes a canonical Meta-Architect lane",
+  "capabilities": ["codex-host", "$arch", "canonical-lane-transition"],
+  "scenario": "A user installs the current Meta-Architect package into an isolated project and asks Codex to run one architecture lane.",
+  "userAction": "Install the packed package, run `ma setup`, record one idea, then ask Codex to execute exactly `ma run '$arch'`.",
+  "expectedOutcome": "The host invokes the real MA runtime rather than writing a chat-only answer, and canonical state records the lane result.",
+  "observedOutcome": "Codex invoked `ma run '$arch'` successfully. `.ma/release.json` changed from `architecture_status: DRAFT` to `architecture_status: APPROVED`, `.ma/decisions.json` received a `$arch` decision with the generated blueprint and next trigger `$sage`, and the run stopped after the requested single lane.",
+  "environment": "Fresh temporary project; packed @jstn-sdk/ma 0.15.5 installed locally; Node.js 22.23.2; Codex CLI 0.156.1; no repository mutation or credentials.",
+  "evidence": [
+    "isolated temporary project `.ma/release.json`",
+    "isolated temporary project `.ma/decisions.json`",
+    "isolated temporary project `.ma/skills/arch.skill.md`",
+    "Codex execution log `/tmp/ma-vendor-fixed-codex.log`",
+    "test/package-install-smoke.test.js"
+  ],
+  "evidenceByCapability": {
+    "codex-host": [
+      "isolated temporary project `.ma/release.json`",
+      "isolated temporary project `.ma/decisions.json`",
+      "Codex execution log `/tmp/ma-vendor-fixed-codex.log`"
+    ],
+    "$arch": [
+      "isolated temporary project `.ma/release.json`",
+      "isolated temporary project `.ma/decisions.json`"
+    ],
+    "canonical-lane-transition": [
+      "isolated temporary project `.ma/release.json`",
+      "isolated temporary project `.ma/decisions.json`",
+      "test/package-install-smoke.test.js"
+    ]
+  },
+  "limitations": "This proves one current Codex host execution path. It does not prove Claude authentication, unavailable vendor binaries, every distribution-only host, hosted MCP registration, authenticated Jev routing, production deployment health, or professional penetration testing.",
+  "status": "Proven",
+  "implementationFingerprint": "a11bf089c886f662845104d5ceff2ea77bbb58bbac5a8a6b287cf92ca9f9583b",
+  "recordedAt": "2026-12-12T12:49:09.133925Z"
+}

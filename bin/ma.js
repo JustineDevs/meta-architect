@@ -33,6 +33,12 @@ import {
 } from "../src/runtime/autonomous-tasks.js";
 import { evaluateRuntimeBuildReadiness } from "../src/runtime/build-readiness.js";
 import {
+  computeImplementationFingerprint,
+  getCaseStudyReceiptPath,
+  validateCaseStudyReceipt,
+  writeCaseStudyReceipt,
+} from "../src/runtime/case-study.js";
+import {
   discoverCodexCapabilityInventory,
   persistCodexCapabilityInventory,
   selectCodexCapabilitiesForTask,
@@ -53,6 +59,15 @@ import {
 } from "../src/runtime/obsidian-integration-core.js";
 import { installObsidianPlugin } from "../src/runtime/obsidian-plugin-bridge.js";
 import { refreshProjectIndex } from "../src/runtime/project-context.js";
+import {
+  createProjectProfile,
+  createProjectProfileFromUrl,
+  detectProjectDrift,
+  diffProjectProfiles,
+  explainProjectProfile,
+  rehearseProjectProfile,
+  writeProjectProfile,
+} from "../src/runtime/project-profile.js";
 import {
   clearProviderCredentials,
   getProviderConfigStatus,
@@ -87,17 +102,25 @@ import {
 } from "../src/skills.js";
 import { syncStatusUpdates } from "../src/state-sync.js";
 import { renderReleaseGrid } from "../src/tui/status-grid.js";
+import { notifyAvailableUpdate } from "../src/update-notice.js";
 
 function printUsage() {
   console.log("Meta-Architect CLI");
   console.log("Usage: ma <command> [options]");
   console.log("\nCommands:");
   console.log("  ma");
-  console.log("  ma bootstrap [--init-mcp]");
+  console.log("  ma bootstrap [--agent <id>] [--scope global|project] [--init-mcp] [--dry-run]");
   console.log("  ma doctor [--json]");
   console.log("  ma auth typesafe [--stdin|--status|--clear]");
   console.log("  ma welcome");
   console.log("  ma context refresh [--full|--json]");
+  console.log(
+    "  ma profile [--path <dir>|--url <github-url>] [--depth fast|standard|deep] [--json]",
+    "  ma profile diff <old-path|profile.json> <new-path|profile.json> [--json]",
+    "  ma profile explain <file-or-symbol> [--path <dir>] [--json]",
+    "  ma profile rehearse <scenario> [--path <dir>] [--json]",
+    "  ma profile drift [--path <dir>] [--json]",
+  );
   console.log("  ma migrate [--dry-run|--rollback|--json]");
   console.log("  ma setup [--obsidian-vault <path>]");
   console.log("  first interactive launch: choose project or user scope and detected hosts");
@@ -128,6 +151,9 @@ function printUsage() {
   );
   console.log("  ma verify --architect|--agents-live [--json]");
   console.log("  ma conformance [--json] [--live]");
+  console.log(
+    "  ma case-study verify|record --capability <id> --scenario <text> --action <text> --expected <text> --observed <text> --environment <text> --evidence <text,...> [--limitations <text>] [--status <status>]",
+  );
   console.log("  ma run $maestro [--autonomous] [--max-steps <n>] [--auto-heal] [--parallel]");
   console.log("  ma run $arch|$sage|$flow|$vet|$vibe|$build");
   console.log(
@@ -396,7 +422,10 @@ async function runVendorGoalCommand(rest, { action = "goal" } = {}) {
   console.error(
     `Maestro dispatching ${action} through ${invocation.agent} (${invocation.dispatch})`,
   );
-  process.exitCode = runVendorInvocation(invocation, { cwd: process.cwd() });
+  process.exitCode = runVendorInvocation(invocation, {
+    cwd: process.cwd(),
+    requireCanonicalProgress: true,
+  });
 }
 
 function runHook(name) {
@@ -691,6 +720,9 @@ async function main() {
     await printVersion();
     return;
   }
+
+  notifyAvailableUpdate();
+
   if (args.includes("--help")) {
     printCommandHelp(command);
     return;
@@ -745,6 +777,181 @@ async function main() {
           );
         }
       }
+    }
+    return;
+  }
+
+  if (command === "case-study") {
+    const action = rest[0] ?? "verify";
+    const root = getRepoRoot();
+    const fingerprint = await computeImplementationFingerprint(root);
+    const receiptPath = getCaseStudyReceiptPath(root);
+    if (action === "verify") {
+      try {
+        const receipt = JSON.parse(await fs.readFile(receiptPath, "utf8"));
+        const result = validateCaseStudyReceipt(receipt, { expectedFingerprint: fingerprint });
+        console.log(
+          JSON.stringify(
+            { path: receiptPath, implementationFingerprint: fingerprint, ...result },
+            null,
+            2,
+          ),
+        );
+        process.exitCode = result.valid && receipt.status === "Proven" ? 0 : 1;
+      } catch {
+        console.log(
+          JSON.stringify(
+            {
+              path: receiptPath,
+              implementationFingerprint: fingerprint,
+              valid: false,
+              errors: ["case-study receipt is missing"],
+            },
+            null,
+            2,
+          ),
+        );
+        process.exitCode = 1;
+      }
+      return;
+    }
+    if (action !== "record") throw new Error("Usage: ma case-study verify|record ...");
+    const required = [
+      "capability",
+      "scenario",
+      "action",
+      "expected",
+      "observed",
+      "environment",
+      "evidence",
+    ];
+    const values = Object.fromEntries(
+      required.map((name) => [name, getOptionValue(rest, `--${name}`)]),
+    );
+    const missing = required.filter((name) => !values[name]);
+    if (missing.length > 0)
+      throw new Error(
+        `Missing case-study options: ${missing.map((name) => `--${name}`).join(", ")}`,
+      );
+    const receipt = {
+      schemaVersion: "1.0.0",
+      caseStudyId: `${values.capability}-${Date.now()}`,
+      capability: values.capability,
+      capabilities: values.capability
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+      scenario: values.scenario,
+      userAction: values.action,
+      expectedOutcome: values.expected,
+      observedOutcome: values.observed,
+      environment: values.environment,
+      evidence: values.evidence
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+      evidenceByCapability: Object.fromEntries(
+        values.capability.split(",").map((item) => [
+          item.trim(),
+          values.evidence
+            .split(",")
+            .map((evidence) => evidence.trim())
+            .filter(Boolean),
+        ]),
+      ),
+      limitations: getOptionValue(rest, "--limitations") ?? "None recorded.",
+      status: getOptionValue(rest, "--status") ?? "Proven",
+      implementationFingerprint: fingerprint,
+      recordedAt: new Date().toISOString(),
+    };
+    const savedPath = await writeCaseStudyReceipt(receipt, root);
+    console.log(`Case study recorded: ${savedPath}`);
+    console.log(`Implementation fingerprint: ${fingerprint}`);
+    return;
+  }
+
+  if (command === "profile") {
+    const profileAction = rest[0];
+    if (profileAction === "diff") {
+      const subjects = rest.slice(1).filter((item) => !item.startsWith("--"));
+      if (subjects.length !== 2)
+        throw new Error(
+          "Usage: ma profile diff <old-path|profile.json> <new-path|profile.json> [--json]",
+        );
+      const result = await diffProjectProfiles(subjects[0], subjects[1]);
+      console.log(
+        rest.includes("--json")
+          ? JSON.stringify(result, null, 2)
+          : `Changed loci: ${result.changedLoci.map((item) => item.locus).join(", ") || "none"}`,
+      );
+      return;
+    }
+    if (profileAction === "explain") {
+      const target = rest[1];
+      if (!target)
+        throw new Error("Usage: ma profile explain <file-or-symbol> [--path <dir>] [--json]");
+      const result = await explainProjectProfile(
+        getOptionValue(rest, "--path") ?? getRepoRoot(),
+        target,
+      );
+      console.log(
+        rest.includes("--json") ? JSON.stringify(result, null, 2) : JSON.stringify(result, null, 2),
+      );
+      return;
+    }
+    if (profileAction === "rehearse") {
+      const scenario = rest
+        .slice(1)
+        .filter((item) => !item.startsWith("--"))
+        .join(" ")
+        .trim();
+      if (!scenario)
+        throw new Error("Usage: ma profile rehearse <scenario> [--path <dir>] [--json]");
+      const result = await rehearseProjectProfile(
+        getOptionValue(rest, "--path") ?? getRepoRoot(),
+        scenario,
+      );
+      console.log(
+        rest.includes("--json") ? JSON.stringify(result, null, 2) : JSON.stringify(result, null, 2),
+      );
+      return;
+    }
+    if (profileAction === "drift") {
+      const result = await detectProjectDrift(getOptionValue(rest, "--path") ?? getRepoRoot());
+      console.log(JSON.stringify(result, null, 2));
+      return;
+    }
+    const profileRoot = getOptionValue(rest, "--path") ?? getRepoRoot();
+    const profileUrl = getOptionValue(rest, "--url");
+    const depth = getOptionValue(rest, "--depth") ?? "standard";
+    if (profileUrl) {
+      const saved = await createProjectProfileFromUrl({
+        url: profileUrl,
+        depth,
+        outputRoot: getRepoRoot(),
+      });
+      if (rest.includes("--json")) console.log(JSON.stringify(saved, null, 2));
+      else
+        console.log(
+          `Project DNA profile: ${saved.markdownPath}\nSource commit: ${saved.profile.source.commit}`,
+        );
+      return;
+    }
+    const profile = await createProjectProfile({
+      root: profileRoot,
+      depth,
+      subject:
+        profileRoot === getRepoRoot()
+          ? "current-project"
+          : path.basename(path.resolve(profileRoot)),
+    });
+    const saved = await writeProjectProfile(profile, getRepoRoot());
+    if (rest.includes("--json")) console.log(JSON.stringify(saved, null, 2));
+    else {
+      console.log(`Project DNA profile: ${saved.markdownPath}`);
+      console.log(`Diagram: ${saved.diagramPath}`);
+      console.log(profile.summary);
+      if (profile.unknowns.length) console.log(`Unknowns: ${profile.unknowns.join(" | ")}`);
     }
     return;
   }
@@ -855,6 +1062,10 @@ async function main() {
     const outcome = await runBootstrap({
       initMcp: rest.includes("--init-mcp"),
       json: rest.includes("--json"),
+      agentType: getOptionValue(rest, "--agent"),
+      scope: getOptionValue(rest, "--scope") ?? "global",
+      dryRun: rest.includes("--dry-run"),
+      rollback: rest.includes("--rollback"),
     });
     if (rest.includes("--json")) console.log(JSON.stringify(outcome, null, 2));
     process.exitCode = outcome.result === "BLOCKED" ? 1 : 0;
@@ -1128,7 +1339,7 @@ async function main() {
       process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
     } else {
       console.log(`Agent live verification: ${report.target_count} targets`);
-      console.log(`Runtime verified: ${report.runtime_verified}`);
+      console.log(`Host probed: ${report.host_probed}`);
       console.log(`Distribution only: ${report.distribution_only}`);
       console.log(`Blocked: ${report.blocked}`);
       for (const result of report.results) {

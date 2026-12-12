@@ -133,7 +133,7 @@ Coverage state:
 | `test/redaction-gateway.test.js` | provider-bound context redaction |
 | `test/release-issue-gates.test.js` | issue gate schema and production-pass requirements |
 | `test/release-state.test.js` | release-state persistence and validation |
-| `test/release-sync.test.js` | release metadata synchronization |
+| `.changeset/*.md` and `changesets/action@v1` | release metadata, changelog, tag, and npm publication synchronization |
 | `test/runtime-state.test.js` | runtime snapshot, repair, seeded artifacts, manager state, Obsidian, learning-loop integration |
 | `test/skills-registry-export.test.js` | multi-agent skill export and compatibility matrix |
 | `test/universal-plugin-broker-core.test.js` | hybrid plugin broker manifest validation, local bundle isolation, MCP wrapper generation, vendor config injection, idempotency, and MA context skill export |

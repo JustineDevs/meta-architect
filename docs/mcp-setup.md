@@ -1,13 +1,15 @@
-# MCP / GitMCP Setup
+# MCP evidence sources and library registries
 
 The MCP client advertises the installed Meta-Architect version read from the
 package metadata. `ma doctor` reports the same value, while `0.0.0-dev` is used
 only when development metadata is unavailable.
 
 1. Use approved discovery accelerators when you need to find OSS candidates faster than browsing GitHub directly.
-2. Add repo-specific GitMCP endpoints in `mcp/servers.json` for any project you want to treat as approved evidence.
-3. Confirm categories in `mcp/collections.json`.
-4. Do not add `https://gitmcp.io/docs` to `mcp/servers.json`; verified evidence requires exact repo-form GitMCP endpoints only.
+2. Use `mcp/library-registries.json` for exact package metadata from official registries such as npm, PyPI, crates.io, and NuGet.
+3. Use `mcp/library-collections.json` to route reusable library dossiers by ecosystem and lane.
+4. Keep pinned repository references in `mcp/servers.json`; GitMCP is an optional refresh transport, not a runtime dependency.
+5. Confirm repository categories in `mcp/collections.json`.
+6. Never treat a registry record or discovery listing alone as a production recommendation. Sage still requires license, security, operations, maintenance, compatibility, and migration evidence.
 
 ## First-party local capabilities
 
@@ -29,7 +31,7 @@ Its contract for this release is:
 - transport: `inproc`
 - behavior: packaged resource reads only, no mutating local tools
 
-If bootstrap or doctor reports a `playbooks` readiness warning, repair the packaged support bundle inputs rather than adding more GitMCP sources.
+If bootstrap or doctor reports a `playbooks` readiness warning, repair the packaged support bundle inputs rather than adding more external source transports.
 
 ## Discovery vs verification
 
@@ -71,7 +73,7 @@ To move from discovery to VERIFIED evidence:
 
 ## Remote MCP transport
 
-`$sage` opens configured GitMCP endpoints as live MCP servers. Some remote MCP hosts reject direct SSE probes with HTTP 405 and require a host-supported remote MCP bridge. Meta-Architect treats that as a transport blocker, not as verified evidence.
+`$sage` uses the appropriate evidence transport for each source. Library metadata is fetched read-only from the official registry catalog. Pinned repository sources use GitHub content at the immutable commit by default; GitMCP is available only as an explicit refresh transport with `MA_PREFER_MCP_EVIDENCE=1`. Manufact can run publishing checks and evaluations against the deployed Meta-Architect MCP; it is not a package registry and is not substituted for npm, PyPI, crates.io, or NuGet.
 
 To enable bridge-backed live verification, configure a trusted local bridge command:
 
@@ -89,16 +91,19 @@ only a minimal environment allowlist, and request timeouts are bounded by
 to verify the command policy before live evidence collection.
 
 When no bridge is configured:
-- direct-SSE-compatible MCP servers can still verify normally
-- GitMCP 405 responses are recorded as bridge-required blockers
-- `evidence_status` remains `PARTIAL`, so `$flow` and `$build` stay locked
+  - direct-SSE-compatible MCP servers can still verify normally
+  - pinned GitHub content is checked first and can satisfy repository identity/content evidence
+  - GitMCP is attempted only when explicitly selected or when pinned content is unavailable
+  - a failed upstream check remains `PARTIAL`; no transport error is promoted to evidence
 
 ## Separation of concerns
 
 <table>
   <tr><th>File</th><th>Responsibility</th></tr>
-  <tr><td><code>mcp/servers.json</code></td><td>Repository-specific GitMCP evidence sources.</td></tr>
-  <tr><td><code>mcp/collections.json</code></td><td>GitMCP-oriented evidence categorization.</td></tr>
+  <tr><td><code>mcp/servers.json</code></td><td>Pinned repository evidence sources and optional refresh transports.</td></tr>
+  <tr><td><code>mcp/library-registries.json</code></td><td>Official read-only package metadata registries used for exact library identities.</td></tr>
+  <tr><td><code>mcp/library-collections.json</code></td><td>Reusable ecosystem and lane routes for generated library dossiers.</td></tr>
+  <tr><td><code>mcp/collections.json</code></td><td>Evidence categorization for repository and library research.</td></tr>
   <tr><td><code>mcp/local-capabilities.json</code></td><td>First-party in-process capability registry.</td></tr>
   <tr><td><code>mcp/native-playbooks.json</code></td><td>Internal curation metadata, not an upstream mirror or user-edited source list.</td></tr>
 </table>
@@ -117,6 +122,12 @@ The current release intentionally includes both broad discovery lists and core-s
 | `obsidian-plugin-scaffold` | compatibility reference for MA's in-app Obsidian plugin surface | `$arch`, `$sage` |
 | `context-economy` | context-budget and terse-output source evidence | `$sage`, `$vet`, `$vibe`, `$build` |
 | `prompt-techniques` | prompt strategy source evidence for MA-owned prompt policies | `$arch`, `$sage`, `$flow`, `$vet`, `$vibe`, `$build` |
+
+After a Sage run, reusable library records are written under
+`.ma/evidence/sage/library-dossiers/`. Each dossier preserves observed registry
+facts, upstream-source status, freshness, allowed lanes, and explicit unknowns.
+It contains no invented capability claims and cannot approve a technology by
+itself.
 
 Obsidian-derived notes remain `vault_context`.
 They do not count as `build_evidence` unless `$sage`, `$vet`, or another owning lane promotes a specific claim with source-backed proof.

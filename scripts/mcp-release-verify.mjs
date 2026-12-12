@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8"));
-const endpoint = process.env.MCP_RELEASE_URL ?? "https://ma.jstn.site/mcp";
+const endpoint = process.env.MCP_RELEASE_URL ?? "https://calm-cloud-0d8ea.run.mcp-use.com/mcp";
 const timeoutMs = Number(process.env.MCP_RELEASE_TIMEOUT_MS ?? 15_000);
 
 if (!Number.isInteger(timeoutMs) || timeoutMs < 1_000 || timeoutMs > 120_000) {

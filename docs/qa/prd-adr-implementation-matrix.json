@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "prd_adr_implementation_matrix",
+  "records": [
+    {
+      "prd": "docs/prd/0001-precision-hld-lld-design.md",
+      "adr": "docs/adr/0008-evidence-backed-hld-lld-contract.md",
+      "status": "partial",
+      "evidence": [
+        "src/runtime/design-contract.js",
+        "test/design-contract.test.js",
+        "docs/qa/case-studies/evidence-contracts-real-world.json",
+        "docs/qa/case-studies/hld-lld-ambios-real-world.json"
+      ],
+      "boundary": "HLD/LLD generation is proven on the current project and AmbiOS-AI with target fingerprints and fail-closed unknowns; semantic completeness still depends on verifiable production relationships or owner-confirmed requirements."
+    },
+    {
+      "prd": "docs/prd/0002-project-dna-profile.md",
+      "adr": "docs/adr/0009-project-dna-profile.md",
+      "status": "implemented",
+      "evidence": [
+        "src/runtime/project-profile.js",
+        "test/project-profile.test.js",
+        "skills/profile/SKILL.md"
+      ],
+      "boundary": "Production-only topology remains UNKNOWN when it is not observable."
+    },
+    {
+      "prd": "docs/prd/0003-sage-candidate-research.md",
+      "adr": "docs/adr/0010-sage-candidate-research.md",
+      "status": "implemented",
+      "evidence": [
+        "src/runtime/sage-research.js",
+        "src/runtime/library-registry.js",
+        "src/runtime/library-dossiers.js",
+        "test/sage-research.test.js",
+        "docs/qa/case-studies/sage-candidate-selection-ambios-real-world.json"
+      ],
+      "boundary": "Official registry and pinned upstream candidate comparison is proven on AmbiOS-AI, including provenance and fail-closed recommendation behavior; production suitability still requires project-specific runtime, security, operations, maintenance, and migration evidence."
+    },
+    {
+      "prd": "docs/prd/0004-arch-evidence-contract.md",
+      "adr": "docs/adr/0011-arch-evidence-contract.md",
+      "status": "implemented",
+      "evidence": ["src/skills.js", "src/runtime-artifacts.js", "test/full-flow.test.js"],
+      "boundary": "Unknown requirements remain explicit open questions or blockers."
+    },
+    {
+      "prd": "docs/prd/0005-flow-evidence-contract.md",
+      "adr": "docs/adr/0012-flow-evidence-contract.md",
+      "status": "implemented",
+      "evidence": [
+        "src/runtime/flow-probes.js",
+        "src/skills.js",
+        "test/flow-probes.test.js",
+        "test/full-flow.test.js",
+        "docs/qa/case-studies/flow-recovery-ambios-real-world.json"
+      ],
+      "boundary": "Bounded timeout/retry/idempotency recovery is proven through the CLI on Meta-Architect and AmbiOS-AI; production availability and external dependency outage evidence remain intentionally separate deployment gates."
+    },
+    {
+      "prd": "docs/prd/0006-vet-evidence-contract.md",
+      "adr": "docs/adr/0013-vet-evidence-contract.md",
+      "status": "partial",
+      "evidence": [
+        "src/skills.js",
+        "test/full-flow.test.js",
+        "docs/reference/vet-skill-mapping.md"
+      ],
+      "boundary": "Hosted deployment and professional penetration testing require an external receipt."
+    },
+    {
+      "prd": "docs/prd/0007-vibe-evidence-contract.md",
+      "adr": "docs/adr/0014-vibe-evidence-contract.md",
+      "status": "partial",
+      "evidence": ["src/skills.js", "test/full-flow.test.js", "npm run demo:smoke"],
+      "boundary": "Machine-visible journey and WCAG checks exist; human host completion requires a host receipt."
+    },
+    {
+      "prd": "docs/prd/0008-tdd-evidence-contract.md",
+      "adr": "docs/adr/0015-tdd-evidence-contract.md",
+      "status": "implemented",
+      "evidence": [
+        "src/runtime/tdd-contract.js",
+        "test/tdd-contract.test.js",
+        "docs/qa/case-studies/evidence-contracts-real-world.json"
+      ],
+      "boundary": "Framework-specific integration remains the owning project’s responsibility."
+    },
+    {
+      "prd": "docs/prd/0009-build-release-evidence-contract.md",
+      "adr": "docs/adr/0016-build-release-evidence-contract.md",
+      "status": "partial",
+      "evidence": [
+        "scripts/release-verify.js",
+        "src/runtime/case-study.js",
+        "test/case-study.test.js"
+      ],
+      "boundary": "Package release is proven; deployment health is only claimed when a deployment receipt exists."
+    },
+    {
+      "prd": "docs/prd/0010-vet-security-skill-composition.md",
+      "adr": "docs/adr/0017-vet-security-skill-composition.md",
+      "status": "implemented",
+      "evidence": [
+        "src/runtime/vet-composition.js",
+        "test/vet-composition.test.js",
+        "docs/reference/vet-skill-mapping.md"
+      ],
+      "boundary": "Red-team execution remains explicitly authorization-gated and is not implied by composition."
+    },
+    {
+      "prd": "docs/prd/0011-zero-config-vendor-bootstrap.md",
+      "adr": "docs/adr/0018-zero-config-vendor-bootstrap.md",
+      "status": "partial",
+      "evidence": [
+        "src/bootstrap.js",
+        "src/prelaunch.js",
+        "bin/ma.js",
+        "test/bootstrap-scope.test.js"
+      ],
+      "boundary": "Global skills are default and project .ma state is local; vendors without official adapters remain manual-step-required."
+    }
+  ]
+}

@@ -22,7 +22,7 @@ Produce:
 - candidate tools, libraries, or services
 - `decision`, `status`, `evidence`, `blockers`, `next_allowed_triggers`
 - why each option fits or fails the architecture
-- source-backed evidence from official docs, upstream repos, or approved GitMCP sources
+- source-backed evidence from official package registries, pinned upstream repositories, and official documentation
 - evidence grade and exact upstream mapping
 - recommendation with tradeoffs
 - unresolved gaps or missing evidence
@@ -44,6 +44,7 @@ Produce:
   - Open Hub (`https://openhub.net/`) for project activity, contributor, and comparison signals
   - Open-source Projects (`https://www.opensourceprojects.dev/`) for curated OSS discovery and detailed project writeups
 - Discovery accelerators are candidate-finding tools, not approval surfaces. The user-facing Meta-Architect product stays native even when evidence sources are external.
+- Official package registries may verify package identity, versions, licenses, and repository links, but they do not by themselves approve an architectural recommendation.
 - Do not invent package capabilities or maturity claims.
 - Prefer primary sources over summaries when validating technical details.
 - Do not treat discovery listings alone as VERIFIED evidence; promote candidates to upstream repos and official docs before approving them.

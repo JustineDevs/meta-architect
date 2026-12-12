@@ -2,29 +2,30 @@
 
 ## Summary
 
-TypeSafe is optional for the core local workflow. When no credential is
-configured, Maestro uses the bounded local policy and records that Jev was not
-used; live Jev routing remains available when configured.
+`v0.15.5` is a maintenance and security-alignment patch. It does not add a
+new workflow lane or vendor capability.
 
-This patch release ships:
-- vendor-aware goal and ultragoal orchestration with dry-run and authority
-  boundaries preserved;
-- regression coverage and a public vendor-orchestration contract;
-- a complete public documentation refresh across setup, concepts, guides,
-  operations, and reference pages;
-- plain-language evidence and host-surface diagrams for non-technical readers;
-- canonical metadata, Open Graph previews, `robots.txt`, and `sitemap.xml` for
-  the hosted docs site;
-- a complete skill-installation guide that explains npm, plugin, and external
-  index source-of-truth boundaries;
-- package, plugin, MCP, docs, and release surfaces aligned to `v0.15.5`.
+The tagged diff contains these concrete changes:
+
+- Upgrades the MCP runtime from `mcp-use` `2.7.0` to `2.13.1` and
+  `@mcp-use/client` from `2.3.3` to `2.5.0`.
+- Updates Zod to `4.6.7` and adds the Hono override `^4.13.16` for the MCP
+  package dependency tree.
+- Synchronizes the package, MCP server, Claude marketplace, plugin manifests,
+  Obsidian manifest, support bundle, docs, demo, and release fixtures to
+  `0.15.5`.
+- Updates release-policy references and package-install smoke fixtures so they
+  validate the `0.15.5` artifact rather than `0.15.4`.
+- Carries the release-readiness and issue-gate records forward to the
+  `0.15.5` filenames.
 
 Target package state:
 - npm package: `@jstn-sdk/ma@0.15.5`
 - npm registry state: verified by the release publication workflow, not asserted by this source file
 - publishability note: `0.15.4` is already published, so `0.15.5` is the next publishable package line
 - release tag: `v0.15.5`
-- GitHub release: pending publish for `v0.15.5`
+- GitHub release: published at
+  `https://github.com/JustineDevs/meta-architect/releases/tag/v0.15.5`
 
 ## Verification
 

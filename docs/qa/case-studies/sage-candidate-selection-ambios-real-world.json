@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "caseStudyId": "sage-candidate-selection-ambios-2026-12-12",
+  "capability": "$sage official library candidate comparison",
+  "capabilities": ["$sage", "library-registry", "github-upstream-resolution"],
+  "scenario": "A maintainer evaluates which HTTP framework could own the AmbiOS-AI TypeScript worker boundary and wants a comparison based on reusable official records rather than a GitMCP-only search result.",
+  "userAction": "Query the official npm registry for Hono and Fastify, resolve each published repository to an exact GitHub commit, build a Sage candidate matrix with the AmbiOS-AI project goal and requirements, and inspect the score, provenance, claims, and recommendation.",
+  "expectedOutcome": "Sage compares two real candidates with registry version/license/repository facts, official project links, pinned upstream provenance, explicit claim records, and a fail-closed recommendation when project-specific security, operations, and migration evidence is absent.",
+  "observedOutcome": "Both npm records were VERIFIED: Hono 5.0.2 and Fastify 5.12.9, each MIT licensed with an official GitHub repository. GitHub content was VERIFIED at exact commits f6e5ce1473781ffa1fa245c78c4767a78988515c and 979444f67fc5fc206d9c738e2ab6a3c65c36d56a. Sage produced two comparable candidates, carried registry provenance into each candidate record, scored both 55 under the current rubric, and returned no recommendation because mandatory project-fit, security, operations, maintenance, migration, and governance evidence was not complete. The block is the correct result; provenance was not misrepresented as approval.",
+  "environment": "Meta-Architect checkout; AmbiOS-AI package inventory and TypeScript worker goal; Node.js 22.23.2; official npm registry and GitHub raw-content endpoints; no GitMCP dependency; no source-project mutation or credentials.",
+  "evidence": [
+    "Official npm registry lookup for hono -> VERIFIED, version 5.0.2, MIT, git+https://github.com/honojs/hono.git",
+    "Official npm registry lookup for fastify -> VERIFIED, version 5.12.9, MIT, git+https://github.com/fastify/fastify.git",
+    "GitHub upstream resolution -> honojs/hono pinned at f6e5ce1473781ffa1fa245c78c4767a78988515c",
+    "GitHub upstream resolution -> fastify/fastify pinned at 979444f67fc5fc206d9c738e2ab6a3c65c36d56a",
+    "Sage candidate matrix -> two candidates with registry provenance, claim records, score breakdowns, and recommendation=null",
+    "node --test test/sage-research.test.js -> 4 passed",
+    "npm run check -> passed"
+  ],
+  "evidenceByCapability": {
+    "$sage": [
+      "candidate matrix compared Hono and Fastify deterministically",
+      "recommendation remained null while mandatory evidence was incomplete"
+    ],
+    "library-registry": [
+      "official npm records supplied version, license, repository, homepage, and integrity"
+    ],
+    "github-upstream-resolution": [
+      "both repositories were verified at immutable commits through GitHub raw content"
+    ]
+  },
+  "limitations": "This proves candidate discovery, normalization, provenance, comparison, and fail-closed recommendation behavior on a real second project. It does not claim that Hono or Fastify is suitable for production, and it does not replace runtime load, security, operations, migration, or owner-approved architecture checks.",
+  "status": "Proven",
+  "implementationFingerprint": "a11bf089c886f662845104d5ceff2ea77bbb58bbac5a8a6b287cf92ca9f9583b",
+  "recordedAt": "2026-12-12T14:10:00.000Z"
+}

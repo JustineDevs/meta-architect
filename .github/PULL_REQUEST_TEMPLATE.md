@@ -58,6 +58,11 @@ Add any additional commands or manual verification notes below.
 ## Verification evidence
 
 - [ ] I included focused test output or a reproducible verification command.
+- [ ] If this PR changes Meta-Architect code, I linked a realistic end-to-end
+  case study for each changed capability, lane behavior, vendor integration,
+  or release claim.
+- [ ] If applicable, the case study is marked `Proven`, or I narrowed the MA
+  claim and documented the remaining limitation.
 - [ ] I checked generated artifacts and receipts for secrets and unnecessary local paths.
 - [ ] I documented remaining gaps or unsupported environments.
 

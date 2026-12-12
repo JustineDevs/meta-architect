@@ -97,12 +97,20 @@ assumption.
 - Keep the workflow architecture-first. Do not jump into code before the architecture and review lanes are grounded.
 - Use approved discovery accelerators such as Ossium, Trendshift, Dev Hunt, Libraries.io, Open Hub, and Open-source Projects when you need faster OSS candidate discovery, then validate any promising project through upstream repos and official docs.
 - Keep the `$sage` order explicit: known upstream sources first, discovery accelerators second, exact repo mapping third, approval only after upstream verification.
-- Prefer official docs, upstream repos, and repo-configured GitMCP sources when validating tooling choices.
+- Prefer official docs, pinned upstream repos, official library registries, and reusable dossiers when validating tooling choices.
 - For release gates and branch policy, read `references/core-release-rules.md`.
 - For the native helper-family contract and pattern classification, read `references/native-ingest-map.md`.
 # `$maestro`
 
-Maestro is the autonomous decision and verification loop. It does not replace or copy user skills. At intake it discovers project-local and user-global skill surfaces, ranks them against the task, and writes `.ma/context/skill-composition-plan.json`.
+Maestro is the autonomous decision and verification loop. It does not replace or copy user skills. At intake it loads the native Meta-Architect capability packs for the selected lane first, then discovers project-local and user-global skill surfaces as optional research or explicit host adapters. It ranks those optional surfaces against the task and writes `.ma/context/skill-composition-plan.json`.
+
+Native lane capabilities are part of Meta-Architect's clean-install contract:
+`arch.*`, `sage.*`, `flow.*`, `vet.*`, `vibe.*`, `tdd.*`, and `build.*` must be
+available before optional skill brokerage begins. A missing native capability is
+an unresolved workflow capability and must be recorded as a blocker; Maestro
+must not silently replace it with a user-installed prompt. External skills can
+enrich a review or translate it for a vendor host, but they cannot be required
+for the baseline lane contract or directly change a gate verdict.
 
 ## Capability brokerage
 

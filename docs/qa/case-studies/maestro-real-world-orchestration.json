@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0.0",
+  "caseStudyId": "$maestro real-world orchestration-1796815560109",
+  "capability": "$maestro real-world orchestration",
+  "capabilities": ["$maestro"],
+  "scenario": "Northstar Logistics needs a release-safe dispatch analytics change using existing workspace context.",
+  "userAction": "npm run demo:smoke",
+  "expectedOutcome": "Maestro routes the realistic workflow, preserves gates, records context boundaries, and produces a release-safe next action.",
+  "observedOutcome": "Maestro completed with one track and a next plan; five Obsidian notes remained vault_context and were not treated as build evidence; the smoke proof was emitted.",
+  "environment": "Repository checkout; Node.js 22.23.2; npm demo smoke; temporary workspace and seeded Obsidian vault.",
+  "evidence": [
+    "npm run demo:smoke",
+    "maestro global_status=COMPLETED",
+    "obsidian build_evidence=false",
+    "next_plan_exists=true"
+  ],
+  "evidenceByCapability": {
+    "$maestro": ["npm run demo:smoke", "maestro global_status=COMPLETED", "next_plan_exists=true"]
+  },
+  "limitations": "This case study covers the orchestration and context workflow; vendor-authenticated production execution remains separately scoped.",
+  "status": "Proven",
+  "implementationFingerprint": "a11bf089c886f662845104d5ceff2ea77bbb58bbac5a8a6b287cf92ca9f9583b",
+  "recordedAt": "2026-12-12T13:20:00.000Z"
+}

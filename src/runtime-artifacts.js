@@ -1,7 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { ensureDir, writeFileIfMissing } from "./fs-utils.js";
-import { getRuntimeWritePath } from "./paths.js";
+import { getRepoRoot, getRuntimeWritePath } from "./paths.js";
+import { computeImplementationFingerprint } from "./runtime/case-study.js";
 import { ensureRuntimeSubsystems } from "./runtime/runtime-state.js";
 
 const runtimeDirs = ["context", "specs", "plans"];
@@ -11,6 +12,10 @@ function renderProjectContext({ idea = null }) {
     "# Project Context",
     "",
     `Updated: ${new Date().toISOString()}`,
+    "",
+    "## Contract status",
+    "",
+    "APPROVED HLD baseline; implementation readiness still requires downstream lane evidence.",
     "",
     "## Current Brief",
     "",
@@ -219,15 +224,28 @@ function renderBuildContextBoundaries(runtimeSummary) {
   ];
 }
 
-function renderArchitectureSpec({ idea, blueprint, runtimeSummary }) {
+function renderArchitectureSpec({ idea, blueprint, runtimeSummary, implementationFingerprint }) {
   const evidence = blueprint.evidence ?? [
-    `Workload assumptions: ${(blueprint.workloadAssumptions ?? []).join(", ") || "baseline assumptions only"}`,
+    `Workload assumptions: ${
+      (blueprint.workloadAssumptions ?? [])
+        .map((item) =>
+          typeof item === "string"
+            ? item
+            : `${item.metric}=${item.range} ${item.unit} (${item.confidence})`,
+        )
+        .join(", ") || "baseline assumptions only"
+    }`,
     `Suggested stack count: ${blueprint.suggestedStack.length}`,
   ];
   return [
     "# Architecture Spec",
     "",
     `Updated: ${new Date().toISOString()}`,
+    "",
+    "## Contract status",
+    "",
+    "APPROVED HLD baseline; implementation readiness still requires downstream lane evidence.",
+    `Design fingerprint: ${implementationFingerprint ?? "not recorded"}`,
     "",
     ...renderSharedDecisionSections({
       decision: blueprint.decision ?? "Approve the first bounded architecture direction.",
@@ -248,16 +266,185 @@ function renderArchitectureSpec({ idea, blueprint, runtimeSummary }) {
     "",
     ...blueprint.suggestedStack.map((item) => `- ${item}`),
     "",
+    "## Workload Assumptions",
+    "",
+    "| Metric | Range | Unit | Confidence | Evidence |",
+    "| --- | --- | --- | --- | --- |",
+    ...(blueprint.workloadAssumptions ?? []).map((item) => {
+      if (typeof item === "string")
+        return `| baseline | ${item} | n/a | ASSUMPTION | task contract |`;
+      return `| ${item.metric} | ${item.range} | ${item.unit} | ${item.confidence} | ${item.evidence} |`;
+    }),
+    "",
     "## Architecture Style Review",
     "",
     `Catalog: ${(blueprint.architectureStyleCatalog ?? []).join(", ") || "not recorded"}`,
     `Selection rule: ${blueprint.architectureStyleSelectionRule ?? "not recorded"}`,
     `Reference: ${blueprint.architectureReference?.repo ?? "not recorded"}`,
     "",
+    "## Observed Application Boundaries",
+    "",
+    "These boundaries come from the read-only project profile. They are not package dependency claims.",
+    "",
+    "| Boundary | Production evidence |",
+    "| --- | --- |",
+    ...((blueprint.applicationArchitecture?.nodes ?? []).length
+      ? blueprint.applicationArchitecture.nodes.map(
+          (node) =>
+            `| ${node.label} | ${node.evidence
+              .slice(0, 3)
+              .map((item) => `\`${item}\``)
+              .join(
+                ", ",
+              )}${node.evidence.length > 3 ? ` (+${node.evidence.length - 3} more)` : ""} |`,
+        )
+      : ["| No production boundary established | Profile evidence is insufficient |"]),
+    "",
+    "## Application Flow",
+    "",
+    "```mermaid",
+    renderApplicationArchitectureDiagram(blueprint.applicationArchitecture),
+    "```",
+    "",
+    `Profile confidence: ${blueprint.applicationArchitecture?.confidence ?? "UNKNOWN"}`,
+    `Profile unknowns: ${(blueprint.applicationArchitecture?.unknowns ?? []).join("; ") || "none recorded"}`,
+    "",
     ...renderListSection("Rejected Alternatives", blueprint.rejectedAlternatives ?? []),
+    ...renderListSection("Open Questions", blueprint.openQuestions ?? []),
     "## Intended Outcome",
     "",
     blueprint.outcome,
+    "",
+    ...renderRuntimeSummary(runtimeSummary),
+  ].join("\n");
+}
+
+function renderApplicationArchitectureDiagram(architecture = null) {
+  const nodes = architecture?.nodes ?? [];
+  const edges = architecture?.edges ?? [];
+  if (!nodes.length) {
+    return [
+      "flowchart LR",
+      '  unknown["Application boundaries not established"]',
+      '  evidence["More production-source evidence required"]',
+      "  unknown -. evidence needed .-> evidence",
+    ].join("\n");
+  }
+  const lines = ["flowchart LR"];
+  for (const node of nodes) {
+    lines.push(`  ${node.id}["${node.label.replace(/"/g, "'")}"]`);
+  }
+  for (const edge of edges) {
+    lines.push(`  ${edge.from} -->|${edge.reason.replace(/\|/g, "/")}| ${edge.to}`);
+  }
+  if (!edges.length) lines.push('  note["Relationships not verified"]');
+  return lines.join("\n");
+}
+
+function renderLowLevelDesign({
+  idea,
+  runtimeSummary,
+  implementationFingerprint,
+  applicationArchitecture = null,
+  technologies = [],
+}) {
+  const observedNodes = applicationArchitecture?.nodes ?? [];
+  const components = observedNodes.length
+    ? observedNodes.map((node) => [
+        node.label,
+        node.evidence.slice(0, 3).join(", "),
+        "Observed production boundary; responsibility remains bounded to the cited source surface.",
+      ])
+    : [
+        [
+          "Unresolved application boundary",
+          "<profile evidence>",
+          "Do not implement against this placeholder until production boundaries are established.",
+        ],
+      ];
+  return [
+    "# Low-Level Design",
+    "",
+    `Updated: ${new Date().toISOString()}`,
+    "",
+    "## Contract status",
+    "",
+    "PROPOSAL — generated from the approved architecture baseline; implementation readiness still requires lane evidence and a current case study.",
+    `Design fingerprint: ${implementationFingerprint ?? "not recorded"}`,
+    "",
+    "## Scope",
+    "",
+    idea,
+    "",
+    "## Component ownership",
+    "",
+    "| Component | Location | Responsibility |",
+    "| --- | --- | --- |",
+    ...components.map(
+      ([name, location, responsibility]) => `| ${name} | \`${location}\` | ${responsibility} |`,
+    ),
+    "",
+    "## Technology bindings",
+    "",
+    ...(technologies.length
+      ? technologies.map(
+          (technology) =>
+            `- **${technology.name}** — ${technology.description ?? "Declared or detected technology"}; evidence: ${technology.evidence ?? "not recorded"}${technology.usageFiles?.length ? `; production usage: ${technology.usageFiles.slice(0, 5).join(", ")}` : "; production usage not established"}.`,
+        )
+      : ["- No technology bindings were confidently observed."]),
+    "",
+    "## Interfaces and errors",
+    "",
+    "| Interface | Input | Output | Failure behavior |",
+    "| --- | --- | --- | --- |",
+    "| CLI command | validated argv | structured result or user-facing status | reject unknown/unsafe options before mutation |",
+    "| Lane transition | current release state + evidence | next status + receipt | fail closed when prerequisite status or artifact is missing |",
+    "| Evidence source | source endpoint + bounded query | provenance-bearing evidence | mark PARTIAL/MISSING; discovery cannot unlock a gate |",
+    "",
+    "## State and invariants",
+    "",
+    "- Lane order is `$arch -> $sage -> $flow -> $vet -> $vibe -> $build`.",
+    "- A downstream lane cannot promote its status when its prerequisite is not satisfied.",
+    "- Project state is written under `.ma/`; credentials are never written to receipts or generated context.",
+    "- External writes, deployment, destructive operations, and approval gates remain explicit boundaries.",
+    "",
+    "## Boundary flow",
+    "",
+    "```mermaid",
+    renderApplicationArchitectureDiagram(applicationArchitecture),
+    "```",
+    "",
+    "## Primary sequence",
+    "",
+    "```mermaid",
+    "sequenceDiagram",
+    "  participant U as User",
+    "  participant C as CLI",
+    "  participant L as Lane",
+    "  participant S as .ma state",
+    "  U->>C: run lane",
+    "  C->>L: validate prerequisites",
+    "  L->>S: read current state",
+    "  L->>S: write receipt and status",
+    "  S-->>C: next allowed trigger",
+    "  C-->>U: result and evidence",
+    "```",
+    "",
+    "## Failure and recovery",
+    "",
+    "- Missing evidence: preserve the prior state, write a blocker, and keep the lane active.",
+    "- Invalid runtime artifact: stop before mutation and direct the user to repair/setup.",
+    "- Interrupted execution: resume from the persisted `.ma` state rather than replaying an unverified claim.",
+    "- Stale design: compare the implementation/case-study fingerprint before release promotion.",
+    "",
+    "## Test mapping",
+    "",
+    "| Requirement | Verification |",
+    "| --- | --- |",
+    "| Prerequisite enforcement | lane and build-gate tests |",
+    "| State persistence | runtime-state and full-flow tests |",
+    "| Evidence provenance | Sage/source-registry tests |",
+    "| Recovery behavior | case-study receipt and failure-path tests |",
     "",
     ...renderRuntimeSummary(runtimeSummary),
   ].join("\n");
@@ -270,6 +457,7 @@ function renderEvidenceSpec({
   verified,
   blockers,
   runtimeSummary,
+  candidateMatrix = null,
 }) {
   const status = verified ? "VERIFIED" : sourceEntries.length > 0 ? "PARTIAL" : "MISSING";
   const evidenceGrade = verified ? "VERIFIED" : sourceEntries.length > 0 ? "PARTIAL" : "MISSING";
@@ -306,6 +494,13 @@ function renderEvidenceSpec({
     "",
     "## Exact Upstream Mapping",
     "",
+    "## Candidate Research",
+    "",
+    `- rubric: ${candidateMatrix?.rubricVersion ?? "not recorded"}`,
+    `- candidates compared: ${candidateMatrix?.candidates?.length ?? 0}`,
+    `- recommendation: ${candidateMatrix?.recommendation ?? "none; mandatory evidence remains unresolved"}`,
+    ...(candidateMatrix?.blockers ?? []).map((item) => `- blocker: ${item}`),
+    "",
     ...(sourceEntries.length === 0
       ? ["No upstream mappings recorded."]
       : sourceEntries.map((source) => `- ${source.repo} -> ${source.endpoint}`)),
@@ -315,7 +510,7 @@ function renderEvidenceSpec({
   ];
 
   if (sourceEntries.length === 0) {
-    lines.push("No approved GitMCP sources configured.", "");
+    lines.push("No approved evidence sources configured.", "");
   } else {
     for (const source of sourceEntries) {
       lines.push(`- ${source.repo} (${source.category})`);
@@ -350,6 +545,18 @@ function renderLogicSpec(logicMap) {
       nextAllowedTriggers: logicMap.nextAllowedTriggers ?? [logicMap.nextTrigger ?? "`$vet`"],
     }),
     ...renderListSection("State Map", logicMap.stateMap ?? logicMap.states),
+    "## Transition Matrix",
+    "",
+    "| Transition | Preconditions | Result | Failure | Owner |",
+    "| --- | --- | --- | --- | --- |",
+    ...(logicMap.transitions ?? []).map(
+      (item) =>
+        `| ${item.name} | ${item.preconditions} | ${item.result} | ${item.failure} | ${item.owner} |`,
+    ),
+    "",
+    ...renderListSection("Invariants", logicMap.invariants ?? []),
+    ...renderListSection("Race and Irreversible Edges", logicMap.raceRisks ?? []),
+    ...renderListSection("Failure Matrix", logicMap.failureMatrix ?? []),
     ...renderListSection("Failure Flows", logicMap.failureFlows ?? []),
     ...(logicMap.runtimeSummary ? renderRuntimeSummary(logicMap.runtimeSummary) : []),
   ].join("\n");
@@ -361,6 +568,7 @@ function renderSecuritySpec({
   cveCount,
   runtimeSummary,
   nextTrigger = "`$vibe`",
+  compositionPlan = null,
 }) {
   return [
     "# Security Spec",
@@ -381,6 +589,20 @@ function renderSecuritySpec({
     }),
     ...renderListSection("Trust Boundaries", finding.trustBoundaries ?? []),
     ...renderListSection("Accepted Risks", finding.acceptedRisks ?? []),
+    ...renderListSection("Attack Paths", finding.attackPaths ?? []),
+    ...renderListSection("Required Controls", finding.requiredControls ?? []),
+    ...renderListSection("Verification Steps", finding.verificationSteps ?? []),
+    ...(compositionPlan
+      ? [
+          "## Native Vet Composition",
+          "",
+          `Selected packs: ${compositionPlan.selected.map((item) => item.pack).join(", ") || "none"}`,
+          "",
+          "Capability selection is planning evidence only; unverified specialist output cannot clear Vet.",
+          "",
+          ...renderListSection("Composition Blockers", compositionPlan.blockers ?? []),
+        ]
+      : []),
     "## Evidence Files",
     "",
     `- audits logged: ${auditCount}`,
@@ -411,6 +633,8 @@ function renderExperienceSpec({ note, outcomeCount, runtimeSummary, nextTrigger 
     }),
     ...renderListSection("Operator Friction", note.operatorFriction ?? []),
     ...renderListSection("User Friction", note.userFriction ?? []),
+    ...renderListSection("Journey States", note.journeyStates ?? []),
+    ...renderListSection("Accessibility Checks", note.accessibilityChecks ?? []),
     "## Evidence Files",
     "",
     `- outcomes logged: ${outcomeCount}`,
@@ -432,7 +656,7 @@ function renderImplementationPlan({ idea, blueprint, runtimeSummary }) {
     "## Planned Phases",
     "",
     "- Capture the approved architecture baseline",
-    "- Validate evidence through approved GitMCP sources",
+    "- Validate evidence through official registries and pinned upstream sources",
     "- Validate logic and state transitions",
     "- Review security and experience gates",
     "- Unlock bounded build execution",
@@ -594,6 +818,7 @@ function renderRunbook() {
     "",
     "- `.ma/context/project.md`",
     "- `.ma/specs/architecture.md`",
+    "- `.ma/specs/low-level-design.md`",
     "- `.ma/specs/evidence.md`",
     "- `.ma/specs/logic.md`",
     "- `.ma/specs/security.md`",
@@ -647,6 +872,10 @@ export async function seedRuntimeArtifacts() {
     "# Security Spec\n\nNo security review captured yet.\n",
   );
   await writeFileIfMissing(
+    getRuntimeWritePath("specs", "low-level-design.md"),
+    "# Low-Level Design\n\nNo implementation-level design captured yet.\n",
+  );
+  await writeFileIfMissing(
     getRuntimeWritePath("specs", "experience.md"),
     "# Experience Spec\n\nNo experience review captured yet.\n",
   );
@@ -666,13 +895,27 @@ export async function writeProjectContext(idea) {
 }
 
 export async function writeArchitectureArtifacts({ idea, blueprint, runtimeSummary = null }) {
+  const implementationFingerprint = await computeImplementationFingerprint(getRepoRoot()).catch(
+    () => null,
+  );
   await writeArtifact(
     "specs/architecture.md",
-    renderArchitectureSpec({ idea, blueprint, runtimeSummary }),
+    renderArchitectureSpec({ idea, blueprint, runtimeSummary, implementationFingerprint }),
   );
   await writeArtifact(
     "plans/implementation.md",
     renderImplementationPlan({ idea, blueprint, runtimeSummary }),
+  );
+  await writeArtifact(
+    "specs/low-level-design.md",
+    renderLowLevelDesign({
+      idea,
+      blueprint,
+      runtimeSummary,
+      implementationFingerprint,
+      applicationArchitecture: blueprint.applicationArchitecture,
+      technologies: blueprint.projectProfile?.technologies ?? [],
+    }),
   );
 }
 
@@ -707,10 +950,18 @@ export async function writeSecuritySpec({
   cveCount,
   runtimeSummary = null,
   nextTrigger = "`$vibe`",
+  compositionPlan = null,
 }) {
   await writeArtifact(
     "specs/security.md",
-    renderSecuritySpec({ finding, auditCount, cveCount, runtimeSummary, nextTrigger }),
+    renderSecuritySpec({
+      finding,
+      auditCount,
+      cveCount,
+      runtimeSummary,
+      nextTrigger,
+      compositionPlan,
+    }),
   );
 }
 

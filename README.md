@@ -144,7 +144,7 @@ Install Meta-Architect for this project.
 1. Detect the current AI host and its native project configuration surface.
 2. Install or update `@jstn-sdk/ma@latest` using the host's supported package manager.
 3. Set `MA_AGENT` to the detected host ID when a host-specific surface is available.
-4. Run `ma setup` and accept the detected project scope and targets.
+4. Run `ma setup`; keep the default global skill scope unless this project explicitly needs a local copy.
 5. Verify the generated `.ma/` state and native host artifacts.
 6. Report the installed version, selected host, generated files, and any unsupported capabilities.
 
@@ -160,6 +160,16 @@ More install options: [docs/getting-started.md](./docs/getting-started.md)
 
 Uninstall Meta-Architect: `npm uninstall -g @jstn-sdk/ma`
 Uninstall Meta-Architect and Codex: `npm uninstall -g @jstn-sdk/ma @openai/codex`
+
+When `ma` runs interactively, it checks npm at most once per day and tells you
+when a newer release is available. Update with:
+
+```bash
+npm install --global @jstn-sdk/ma@latest
+```
+
+Checks are skipped in CI, tests, and non-interactive shells. Set
+`NO_UPDATE_NOTIFIER=1` to opt out.
 
 ### Install into an AI vendor host
 
@@ -186,8 +196,11 @@ MA_AGENT=<host-id> ma --madmax --high
 ```
 
 MA installs or reuses the native skill/configuration surface for the selected
-host and keeps the canonical workflow unchanged. See the [host compatibility
-evidence](./docs/agent-compat-integration-report.md) for supported surfaces.
+host and keeps the canonical workflow unchanged. See the [current vendor
+support matrix](./docs/vendor-support-matrix.md) for the difference between
+distribution-compatible, host-probed, and end-to-end verified surfaces. The
+older [integration report](./docs/agent-compat-integration-report.md) is kept
+for historical traceability.
 
 ### Claude Code marketplace
 
@@ -227,21 +240,21 @@ execution requires a separately deployed authenticated MCP app. See the
 ### Zero-config MCP setup
 
 Meta-Architect exposes a production, read-only MCP server at
-`https://ma.jstn.site/mcp`. “Zero-config” means no project files, API keys, or
+`https://calm-cloud-0d8ea.run.mcp-use.com/mcp`. “Zero-config” means no project files, API keys, or
 vendor-specific wrapper code are required: register the URL with the host you
 already use.
 
 #### Codex
 
 ```bash
-codex mcp add meta-architect --url https://ma.jstn.site/mcp
+codex mcp add meta-architect --url https://calm-cloud-0d8ea.run.mcp-use.com/mcp
 codex mcp list
 ```
 
 #### Claude Code
 
 ```bash
-claude mcp add --transport http meta-architect https://ma.jstn.site/mcp
+claude mcp add --transport http meta-architect https://calm-cloud-0d8ea.run.mcp-use.com/mcp
 claude mcp list
 ```
 
@@ -249,7 +262,7 @@ Run `/mcp` inside Claude Code to confirm the connection. Use `--scope user`
 when the server should be available across Claude Code projects:
 
 ```bash
-claude mcp add --transport http --scope user meta-architect https://ma.jstn.site/mcp
+claude mcp add --transport http --scope user meta-architect https://calm-cloud-0d8ea.run.mcp-use.com/mcp
 ```
 
 #### Cursor
@@ -260,7 +273,7 @@ Add the server to `~/.cursor/mcp.json`:
 {
   "mcpServers": {
     "meta-architect": {
-      "url": "https://ma.jstn.site/mcp"
+      "url": "https://calm-cloud-0d8ea.run.mcp-use.com/mcp"
     }
   }
 }
@@ -275,7 +288,7 @@ Add `.vscode/mcp.json` to the project:
   "servers": {
     "meta-architect": {
       "type": "http",
-      "url": "https://ma.jstn.site/mcp"
+      "url": "https://calm-cloud-0d8ea.run.mcp-use.com/mcp"
     }
   }
 }
@@ -308,7 +321,7 @@ Your agent writes code faster than you review it. Studies and dev surveys keep f
 Meta-Architect blocks each one:
 
 - No architecture without a decision record. `$arch` writes the blueprint and the trade-offs.
-- No stack claims without evidence. `$sage` grades every dependency claim VERIFIED, PARTIAL, or MISSING against upstream repos through GitMCP.
+- No stack claims without evidence. `$sage` grades dependency claims against official package registries, pinned upstream repositories, and official documentation; GitMCP is only one transport.
 - No build while a gate is red. Logic, security, and DX reviews fail closed.
 - No release claims without proof. Releases need issue-linked, production-verified evidence.
 
@@ -320,10 +333,10 @@ An open-source workflow governor for AI coding agents. You install it as a skill
 | --- | --- |
 | Type | Skill and plugin package for AI coding agent hosts |
 | Reference host | Codex (full support) |
-| Compatibility scope | Codex, OpenCode, Gemini CLI, Amp, Claude Code, Goose, Hermes, Pi, Cursor, Windsurf, Cline, Continue, Roo, Kiro CLI, Junie, GitHub Copilot, and Antigravity ([coverage evidence](./docs/agent-compat-integration-report.md)) |
+| Compatibility scope | Portable skill/configuration distribution across the registered host surfaces; runtime and end-to-end status is evidence-graded in the [vendor support matrix](./docs/vendor-support-matrix.md) |
 | Runtime | Node.js 20+ |
 | Install | `npm i -g @jstn-sdk/ma` |
-| Evidence sources | GitMCP / MCP endpoints |
+| Evidence sources | Official package registries, pinned upstream repositories, GitHub REST, and optional MCP endpoints |
 | License | MIT |
 
 ## How does it work?
@@ -387,7 +400,7 @@ Spec-driven tools structure what your agent writes. Meta-Architect enforces what
 | --- | --- | --- | --- | --- |
 | Structured workflow | Yes | Yes | Yes | Yes |
 | Gates which block | No | No | No | Yes |
-| External evidence verification | No | No | No | Yes, GitMCP-graded |
+| External evidence verification | No | No | No | Yes, source-graded |
 | Learning loop with promotion rules | No | No | No | Yes |
 | Multi-host | Yes | Yes | Yes | Codex today, expanding |
 

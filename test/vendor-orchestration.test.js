@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
 import test from "node:test";
 import {
   buildVendorInvocation,
   getVendorCapability,
   listVendorCapabilities,
+  runVendorInvocation,
 } from "../src/runtime/vendor-orchestration.js";
+import { createTestNamespace } from "../src/test-fixtures.js";
 
 test("vendor capability discovery reports only verified adapters", () => {
   const capabilities = listVendorCapabilities();
@@ -98,4 +102,29 @@ test("unknown vendors fail closed instead of falling back to another host", () =
   assert.equal(invocation.supported, false);
   assert.equal(invocation.args.length, 0);
   assert.match(invocation.reason, /no verified noninteractive orchestration adapter/i);
+});
+
+test("vendor dispatch fails closed when the host produces no canonical MA progress", async () => {
+  const root = createTestNamespace("vendor-dispatch-no-progress");
+  await fs.mkdir(path.join(root, ".ma"), { recursive: true });
+  await fs.writeFile(path.join(root, ".ma", "release.json"), "{}\n");
+  await fs.writeFile(path.join(root, ".ma", "decisions.json"), "{}\n");
+  const result = runVendorInvocation(
+    {
+      agent: "fake",
+      mode: "goal",
+      dispatch: "test",
+      supported: true,
+      command: process.execPath,
+      args: ["-e", "process.exit(0)"],
+    },
+    { cwd: root, requireCanonicalProgress: true },
+  );
+  assert.equal(result, 1);
+  const receipts = await fs.readdir(path.join(root, ".ma", "evidence", "vendor-execution"));
+  assert.equal(receipts.length, 1);
+  const receipt = JSON.parse(
+    await fs.readFile(path.join(root, ".ma", "evidence", "vendor-execution", receipts[0]), "utf8"),
+  );
+  assert.equal(receipt.canonicalStateChanged, false);
 });

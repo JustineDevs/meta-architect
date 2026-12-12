@@ -2,7 +2,16 @@
 
 ## v0.15.5
 
-- Release line prepared automatically for v0.15.5.
+- Maintenance and security-alignment patch for the published `v0.15.5` line.
+- Upgrades the MCP package from `mcp-use` `2.7.0` to `2.13.1` and
+  `@mcp-use/client` from `2.3.3` to `2.5.0`.
+- Updates Zod to `4.6.7` and pins the MCP dependency override for Hono to
+  `^4.13.16`.
+- Aligns the npm package, MCP server, Claude marketplace, plugin manifests,
+  support bundle, docs, demo, and release checks to `0.15.5`.
+- Updates release-policy and package-install regression fixtures to validate
+  the `0.15.5` artifact instead of the previous release line.
+- No new workflow lane or vendor capability is introduced by this patch.
 
 ## v0.15.4
 

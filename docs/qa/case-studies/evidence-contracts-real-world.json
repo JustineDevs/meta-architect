@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.0.0",
+  "caseStudyId": "evidence-contracts-real-world-2026-12-12",
+  "capability": "$profile/$sage/$flow/$vet/$vibe/$tdd/$build zero-config evidence contracts",
+  "capabilities": ["$profile", "$sage", "$flow", "$vet", "$vibe", "$tdd", "$build", "zero-config"],
+  "scenario": "A maintainer uses Meta-Architect on its own repository before release, needing a factual project profile, technology evidence, failure-aware lane review, security composition, user journey review, test-first contract, and package readiness without installing external skills.",
+  "userAction": "node bin/ma.js profile --depth fast --json; node bin/ma.js profile --url https://github.com/Gautam-aman/System-Design-Sheet --depth fast --json; node --test test/project-profile.test.js test/sage-research.test.js test/tdd-contract.test.js test/vet-composition.test.js; npm run demo:smoke; npm pack --dry-run --ignore-scripts --cache ./.npm-cache; npm run release:verify",
+  "expectedOutcome": "The public CLI produces an evidence-bound profile; native lane contracts select and validate their bounded artifacts; the real Maestro workflow completes; the package contents and release receipt validate without publishing or deployment mutation.",
+  "observedOutcome": "The local and remote profile workflows both persisted JSON, Markdown, and Mermaid records and passed all six profile assurance checks. Setup registered the active mission workspace in .ma/workspaces/index.json. Arch completed and wrote its blueprint. Sage fanned out exact dependency lookups to official registries and verified pinned repository content through local snapshots or GitHub raw content at immutable commits; GitMCP remained optional. Sage also wrote four reusable library dossier records under .ma/evidence/sage/library-dossiers/, preserving official registry URLs and resolving GitHub package sources to current full commits when available; records without verifiable upstream content remained PARTIAL, and dossiers did not invent capability claims or unlock recommendations. Flow, Vet, and Vibe completed with the registered workspace context; registry metadata remained candidate evidence rather than approval. The build lane became idempotent after completion and returned the existing DONE receipt instead of reporting a false invalid-state error. The real Maestro smoke workflow reached COMPLETED with vault context excluded from build evidence. Focused profile, design, Sage, registry, GitHub fallback, dossier, TDD, and Vet contract tests passed.",
+  "environment": "Meta-Architect checkout; Node.js 22.23.2; npm; deterministic local decision provider for tests; temporary demo workspace; no credentials or external vendor mutation.",
+  "evidence": [
+    "node bin/ma.js profile --depth fast --json -> .ma/profiles/current-project/",
+    "node bin/ma.js profile --url https://github.com/deepseek-ai/deepseek-harness --depth fast --json -> .ma/profiles/deepseek-harness/",
+    "node bin/ma.js run '$arch' -> $arch complete",
+    "node bin/ma.js run '$sage' -> completed with evidence_status VERIFIED; official registry lookups and pinned GitHub raw-content receipts recorded",
+    "node bin/ma.js run '$flow' -> $flow complete with registered workspace context",
+    "node bin/ma.js run '$vet' -> $vet complete; security_status GREEN",
+    "node bin/ma.js run '$vibe' -> $vibe complete with workspace_context_available passed",
+    "node bin/ma.js run '$build' -> idempotent DONE receipt returned without a false invalid-state blocker",
+    "node --test test/project-profile.test.js test/sage-research.test.js test/tdd-contract.test.js test/vet-composition.test.js",
+    "npm run demo:smoke",
+    "node bin/ma.js status --json"
+  ],
+  "evidenceByCapability": {
+    "$profile": [
+      "node bin/ma.js profile --depth fast --json",
+      "node bin/ma.js profile --url https://github.com/deepseek-ai/deepseek-harness --depth fast --json",
+      "six profile self-checks true; local artifacts written"
+    ],
+    "$arch": [
+      "node bin/ma.js run '$arch'",
+      ".ma/specs/architecture.md",
+      "architecture_status=APPROVED"
+    ],
+    "$sage": [
+      "node bin/ma.js run '$sage'",
+      ".ma/specs/evidence.md",
+      "evidence_status=VERIFIED; .ma/evidence/sage/library-registry-evidence.json recorded four official registry lookups and .ma/evidence/sage/library-dossiers/ recorded four non-promoting dossier records; pinned repository evidence used GitHub raw content without requiring GitMCP"
+    ],
+    "$flow": ["node bin/ma.js run '$flow'", "logic_status=GREEN with workspace integrity verified"],
+    "$vet": [
+      "node bin/ma.js run '$vet'",
+      "node --test test/vet-composition.test.js",
+      ".ma/specs/security.md",
+      "security_status=GREEN"
+    ],
+    "$vibe": [
+      "node bin/ma.js run '$vibe'",
+      ".ma/specs/experience.md",
+      "experience_status=GREEN; workspace_context_available passed"
+    ],
+    "$tdd": [
+      "node --test test/tdd-contract.test.js",
+      "positive, negative, traceability, and cleanup contract passed"
+    ],
+    "$build": [
+      "node bin/ma.js run '$build'",
+      "completed build state was treated idempotently and routed to the existing merge trigger"
+    ],
+    "$maestro": [
+      "npm run demo:smoke",
+      "maestro global_status=COMPLETED",
+      "vault context was not treated as build evidence"
+    ],
+    "zero-config": [
+      "node bin/ma.js profile --depth fast --json",
+      "global-scope runtime remains project-local state safe"
+    ]
+  },
+  "limitations": "This case study proves the local lane and source-transport contracts, not hosted vendor registration, authenticated Jev routing, production deployment health, or professional penetration testing. Registry metadata remains non-promoting candidate evidence and each recommendation still requires the full Sage claim set.",
+  "status": "Proven",
+  "implementationFingerprint": "a11bf089c886f662845104d5ceff2ea77bbb58bbac5a8a6b287cf92ca9f9583b",
+  "recordedAt": "2026-12-12T13:20:00.000Z"
+}

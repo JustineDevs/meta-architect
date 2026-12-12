@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "caseStudyId": "flow-recovery-ambios-2026-12-12",
+  "capability": "$flow bounded timeout and recovery probe",
+  "capabilities": ["$flow", "flow-recovery-probe"],
+  "scenario": "A maintainer needs to verify that a worker action can recover from a timeout without replaying an irreversible side effect in Meta-Architect and AmbiOS-AI.",
+  "userAction": "Run the native bounded Flow recovery probe through the CLI after setup, idea, architecture, and Sage on the current repository and an isolated AmbiOS-AI copy.",
+  "expectedOutcome": "The probe records dispatch, timeout, bounded retry, and completion; uses one idempotency key; records one side effect; and ends in an explicit completed state without invoking user code or external services.",
+  "observedOutcome": "Both CLI runs completed `$flow`. Each wrote `.ma/evidence/flow/scenario-probe.json` with status PROVEN, two attempts within a two-attempt budget, one unique side effect, duplicatePrevented=true, and recoveryState=completed. The logic receipt linked the probe and retained the modeled timeout, cancellation, duplicate, stale, and partial-completion failure matrix. The probe deliberately remained bounded and did not claim production availability.",
+  "environment": "Meta-Architect checkout and isolated AmbiOS-AI copy; Node.js 22.23.2; MA_DISABLE_LIVE_MCP=1; no user code execution, external service calls, credentials, or source-project mutation.",
+  "evidence": [
+    "Current project: node bin/ma.js run '$flow' -> complete",
+    "AmbiOS-AI isolated copy: node bin/ma.js run '$flow' -> complete",
+    ".ma/evidence/flow/scenario-probe.json -> PROVEN, attempts=2, uniqueSideEffects=1, duplicatePrevented=true",
+    ".ma/specs/logic.md -> scenario probe evidence path and failure matrix",
+    "node --test test/flow-probes.test.js -> 2 passed",
+    "npm run check -> passed"
+  ],
+  "evidenceByCapability": {
+    "$flow": [
+      "CLI execution on the current project and AmbiOS-AI",
+      "bounded timeout/retry/recovery receipt"
+    ],
+    "flow-recovery-probe": [
+      "native flow-probes runtime module",
+      "idempotency and retry-budget regression tests"
+    ]
+  },
+  "limitations": "This proves the Flow control-plane behavior and recovery contract on two projects. It is not a production availability, load, distributed-race, or external-dependency outage test; those require an authorized deployment environment and remain separate evidence gates.",
+  "status": "Proven",
+  "implementationFingerprint": "a11bf089c886f662845104d5ceff2ea77bbb58bbac5a8a6b287cf92ca9f9583b",
+  "recordedAt": "2026-12-12T14:30:00.000Z"
+}

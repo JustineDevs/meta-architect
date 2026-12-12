@@ -337,6 +337,7 @@ async function inspectLocalScaffold() {
     getRuntimeWritePath("context", "core-source-ingest.json"),
     getRuntimeWritePath("context", "learning-loop-core.json"),
     getRuntimeWritePath("context", "project-index.json"),
+    getRuntimeWritePath("specs", "low-level-design.md"),
     getRuntimeWritePath("context", "obsidian-bridge.json"),
     getRuntimeWritePath("context", "obsidian-vault-index.json"),
     getRuntimeWritePath("context", "obsidian-vault-operations.json"),
@@ -390,7 +391,14 @@ async function inspectLocalScaffold() {
 }
 
 async function seedStarterMcpConfig() {
-  const files = ["servers.json", "collections.json", "fallback.json", "source-registry.json"];
+  const files = [
+    "servers.json",
+    "collections.json",
+    "fallback.json",
+    "source-registry.json",
+    "library-registries.json",
+    "library-collections.json",
+  ];
   for (const file of files) {
     await fs.copyFile(path.join(packageRoot, "mcp", file), path.join(getMcpRootPath(), file));
   }
@@ -412,23 +420,23 @@ async function inspectGitMcpState({ fix, initMcp }) {
         const seededServers = await validateMcpServers();
         return makeStatus(
           "FIXED",
-          "repo-owned GitMCP evidence sources were seeded into mcp/servers.json",
+          "repo-owned pinned evidence sources were seeded into mcp/servers.json",
           `${seededServers.servers.length} configured source(s)`,
         );
       }
 
       return makeStatus(
         "WARN",
-        "repo-owned mcp/servers.json contains no approved GitMCP evidence sources",
+        "repo-owned mcp/servers.json contains no approved pinned evidence sources",
         initMcp
-          ? "Run `ma bootstrap --init-mcp` to seed starter sources, or add exact upstream GitMCP repo endpoints manually."
-          : "Add exact upstream GitMCP repo endpoints before claiming VERIFIED evidence.",
+          ? "Run `ma bootstrap --init-mcp` to seed starter sources, or add exact pinned upstream repositories manually."
+          : "Add exact pinned upstream repositories before claiming VERIFIED evidence.",
       );
     }
 
     return makeStatus(
       "OK",
-      "repo-owned mcp/servers.json is ready for GitMCP evidence binding",
+      "repo-owned mcp/servers.json is ready for pinned evidence binding",
       `${servers.servers.length} configured source(s)`,
     );
   } catch (error) {
@@ -437,14 +445,14 @@ async function inspectGitMcpState({ fix, initMcp }) {
       const seededServers = await validateMcpServers();
       return makeStatus(
         "FIXED",
-        "repo-owned mcp/servers.json was reseeded with starter GitMCP evidence sources",
+        "repo-owned mcp/servers.json was reseeded with starter pinned evidence sources",
         `${seededServers.servers.length} configured source(s)`,
       );
     }
 
     return makeStatus(
       "WARN",
-      "repo-owned mcp/servers.json is not ready for GitMCP evidence binding",
+      "repo-owned mcp/servers.json is not ready for pinned evidence binding",
       error.message,
     );
   }
@@ -499,19 +507,20 @@ async function inspectLocalCapabilityState({ fix }) {
   }
 }
 
-async function runEnvironmentFlow({ fix, initMcp }) {
+async function runEnvironmentFlow({ fix, initMcp, agentType = null, scope = "global" }) {
   const statuses = [makeStatus("OK", "MCP client version", mcpClientVersion)];
   statuses.push(inspectMcpBridge());
   statuses.push(inspectArchitectReview());
 
-  const agentType = process.env.MA_AGENT?.trim() || "codex";
-  const agent = getAgent(agentType);
-  const codexResolution = agentType === "codex" ? await inspectCodexResolution({ fix }) : null;
+  const selectedAgentType = agentType?.trim() || process.env.MA_AGENT?.trim() || "codex";
+  const agent = getAgent(selectedAgentType);
+  const codexResolution =
+    selectedAgentType === "codex" ? await inspectCodexResolution({ fix }) : null;
   if (codexResolution) {
     statuses.push(codexResolution);
   }
 
-  const installed = inspectAgent(agentType);
+  const installed = inspectAgent(selectedAgentType);
   if (installed.ok) {
     statuses.push(makeStatus("OK", `${agent.displayName} command is available`, installed.version));
   } else {
@@ -524,13 +533,17 @@ async function runEnvironmentFlow({ fix, initMcp }) {
     );
   }
 
-  const skillInstallRoot = getSkillInstallRoot(agent.id);
+  if (!["global", "project"].includes(scope)) {
+    throw new Error("Bootstrap scope must be global or project");
+  }
+  const skillInstallRoot =
+    scope === "global" ? getSkillInstallRoot(agent.id) : path.join(getRepoRoot(), agent.skillsDir);
   if (fix) {
-    const result = await ensureSkillsInstalled();
+    const result = await ensureSkillsInstalled({ targetRoot: skillInstallRoot });
     statuses.push(
       makeStatus(
         result.installed.length > 0 ? "FIXED" : "OK",
-        `${agent.displayName} skills are installed`,
+        `${agent.displayName} ${scope} skills are installed`,
         skillInstallRoot,
       ),
     );
@@ -538,8 +551,8 @@ async function runEnvironmentFlow({ fix, initMcp }) {
     const receipt = await readInstallReceipt(skillInstallRoot, "skills");
     statuses.push(
       makeStatus(
-        (await areSkillsInstalled()) ? "OK" : "WARN",
-        `${agent.displayName} skills install state`,
+        (await areSkillsInstalled({ targetRoot: skillInstallRoot })) ? "OK" : "WARN",
+        `${agent.displayName} ${scope} skills install state`,
         receipt
           ? `${skillInstallRoot} (v${receipt.packageVersion}, receipt present)`
           : `${skillInstallRoot} (receipt missing)`,
@@ -655,10 +668,47 @@ export async function runDoctor({ json = false } = {}) {
   };
 }
 
-export async function runBootstrap({ initMcp = false, json = false } = {}) {
-  const statuses = await runEnvironmentFlow({ fix: true, initMcp });
+export async function runBootstrap({
+  initMcp = false,
+  json = false,
+  agentType = null,
+  scope = "global",
+  dryRun = false,
+  rollback = false,
+} = {}) {
+  if (dryRun) {
+    return {
+      schemaVersion: "0.1.0",
+      scope: "bootstrap",
+      result: "DRY_RUN",
+      agent: agentType?.trim() || process.env.MA_AGENT?.trim() || "codex",
+      installScope: scope,
+      initMcp,
+      rollback,
+      statuses: [],
+    };
+  }
+  if (rollback) {
+    return {
+      schemaVersion: "0.1.0",
+      scope: "bootstrap",
+      result: "ROLLBACK_REQUIRES_SETUP_ROLLBACK",
+      agent: agentType?.trim() || process.env.MA_AGENT?.trim() || "codex",
+      installScope: scope,
+      statuses: [],
+    };
+  }
+  const statuses = await runEnvironmentFlow({ fix: true, initMcp, agentType, scope });
   const result = summarizeDoctorStatuses(statuses);
-  if (json) return { schemaVersion: "0.1.0", scope: "bootstrap", result, statuses };
+  if (json)
+    return {
+      schemaVersion: "0.1.0",
+      scope: "bootstrap",
+      result,
+      agent: agentType?.trim() || process.env.MA_AGENT?.trim() || "codex",
+      installScope: scope,
+      statuses,
+    };
   return {
     statuses,
     result: printStatuses("Meta-Architect Bootstrap", statuses),

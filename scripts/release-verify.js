@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { validateReleaseIssueGates } from "../src/release-issue-gates.js";
+import { validateCommittedCaseStudies } from "../src/runtime/case-study.js";
 
 const CANONICAL_PACKAGE = "@jstn-sdk/ma";
 const CANONICAL_INSTALL = "npm i -g @openai/codex@latest @jstn-sdk/ma@latest";
@@ -381,6 +382,12 @@ function main() {
     `${issueGatesPath}: release issue gates are not production-passed\n- ${issueGates.errors.join("\n- ")}`,
   );
 
+  const caseStudies = validateCommittedCaseStudies(process.cwd());
+  assert(
+    caseStudies.valid,
+    `docs/qa/case-studies: Meta-Architect code changes require a current Proven case study\n- ${caseStudies.errors.join("\n- ")}`,
+  );
+
   const pluginApp = readJson(path.join("plugins", "meta-architect", ".app.json"));
   const rootPlugin = readJson(path.join("plugins", "meta-architect", "plugin.json"));
   const pluginManifest = readJson(
@@ -421,6 +428,14 @@ function main() {
   assert(
     mcpServer.includes(`version: "${version}"`),
     "mcp/meta-architect-mcp/index.ts: version drift",
+  );
+  const mcpPackage = readJson(path.join("mcp", "meta-architect-mcp", "package.json"));
+  const mcpLock = readJson(path.join("mcp", "meta-architect-mcp", "package-lock.json"));
+  assert(mcpPackage.version === version, "mcp/meta-architect-mcp/package.json: version drift");
+  assert(mcpLock.version === version, "mcp/meta-architect-mcp/package-lock.json: version drift");
+  assert(
+    mcpLock.packages?.[""]?.version === version,
+    "mcp/meta-architect-mcp/package-lock.json: root package version drift",
   );
 
   for (const file of [

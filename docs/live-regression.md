@@ -31,5 +31,5 @@ available through GitHub Actions manually and on version tags. It requires the
 repository secret `TYPESAFE_API_KEY`; it never writes that value to evidence.
 
 The workflow proves the live provider and the local execution boundary. It does
-not claim that every vendor host is runtime-verified; vendor evidence remains
+not claim that every vendor host is host-probed; vendor evidence remains
 separated in the conformance matrix.
