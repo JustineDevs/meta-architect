@@ -36,6 +36,6 @@
   },
   "limitations": "This proves reusable package evidence and upstream provenance on a second project. It does not approve any technology recommendation, prove package runtime behavior, or replace project-specific security, operations, migration, and workload verification. Curated reference sources remain separately governed by their pinned source records and MCP policy.",
   "status": "Proven",
-  "implementationFingerprint": "2794cc1a5ef71abedf0c1e5f5aca2c25edd445117f57fb9a2976d4de9886c25e",
+  "implementationFingerprint": "0088a0c035ccb8291b3a5fbb598ed6583b3dea633d23ec82a5457db83798923f",
   "recordedAt": "2026-12-12T13:20:00.000Z"
 }
