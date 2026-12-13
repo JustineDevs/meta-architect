@@ -10,7 +10,7 @@ const allowedHosts = [...new Set(configuredHosts)];
 const server = new MCPServer({
   name: "meta-architect-mcp",
   title: "Meta-Architect",
-  version: "0.15.5",
+  version: "0.15.6",
   description:
     "Read-only workflow guidance for using Meta-Architect to plan, execute, verify, and record AI coding work.",
   instructions:
