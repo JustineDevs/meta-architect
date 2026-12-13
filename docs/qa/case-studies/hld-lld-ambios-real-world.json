@@ -35,6 +35,6 @@
   },
   "limitations": "This proves deterministic, fingerprinted, project-derived artifact generation and fail-closed handling of missing relationships. It does not certify that AmbiOS-AI's undocumented runtime architecture is complete; the profile's INSUFFICIENT confidence and unresolved production edges remain visible and require source tracing or owner confirmation.",
   "status": "Proven",
-  "implementationFingerprint": "706ad4dde230a9d5b5a9b0e1ab80b47b80539e645229845001a9b27fc65ca707",
+  "implementationFingerprint": "2794cc1a5ef71abedf0c1e5f5aca2c25edd445117f57fb9a2976d4de9886c25e",
   "recordedAt": "2026-12-12T13:13:02.000Z"
 }

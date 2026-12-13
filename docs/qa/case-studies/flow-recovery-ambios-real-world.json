@@ -28,6 +28,6 @@
   },
   "limitations": "This proves the Flow control-plane behavior and recovery contract on two projects. It is not a production availability, load, distributed-race, or external-dependency outage test; those require an authorized deployment environment and remain separate evidence gates.",
   "status": "Proven",
-  "implementationFingerprint": "706ad4dde230a9d5b5a9b0e1ab80b47b80539e645229845001a9b27fc65ca707",
+  "implementationFingerprint": "2794cc1a5ef71abedf0c1e5f5aca2c25edd445117f57fb9a2976d4de9886c25e",
   "recordedAt": "2026-12-12T14:30:00.000Z"
 }
