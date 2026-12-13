@@ -30,6 +30,6 @@
   },
   "limitations": "The local protocol and metadata contract is proven. The configured hosted deployment is stale at 0.15.2 and cannot be called current until its owner redeploys the 0.15.5 MCP source; this case study intentionally records that defect rather than masking it.",
   "status": "Proven",
-  "implementationFingerprint": "706ad4dde230a9d5b5a9b0e1ab80b47b80539e645229845001a9b27fc65ca707",
+  "implementationFingerprint": "2794cc1a5ef71abedf0c1e5f5aca2c25edd445117f57fb9a2976d4de9886c25e",
   "recordedAt": "2026-12-12T15:00:00.000Z"
 }

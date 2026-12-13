@@ -26,7 +26,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 20
+          # Changesets CLI 3.x requires Node 22.11+ (it uses the built-in
+          # module compile-cache API). Keep release automation on the same
+          # supported runtime as the MCP package and current toolchain.
+          node-version: 22
           cache: npm
 
       - name: Install dependencies

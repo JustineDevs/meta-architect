@@ -57,6 +57,12 @@ const server = new MCPServer({
   ],
 });
 
+// Manufact uses this route for deployment health checks. Keep it separate from
+// the MCP transport so platform probes do not need to create an MCP session.
+server.get("/health", (c) =>
+  c.json({ status: "ok", service: "meta-architect-mcp", version: "0.15.5" }),
+);
+
 const workflowStages = [
   "install",
   "setup",
