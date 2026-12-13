@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.15.6
+## v0.15.6
 
 ### Patch Changes
 
