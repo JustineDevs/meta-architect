@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
-import { createTempRepo } from "./helpers/temp-repo.js";
+import { cleanupTempRepo, createTempRepo } from "./helpers/temp-repo.js";
 
 const repoRoot = process.cwd();
 const require = createRequire(import.meta.url);
@@ -108,6 +108,8 @@ async function withTempRepo(run) {
     } else {
       process.env.MA_CODEX_BIN = previousCodexBin;
     }
+
+    await cleanupTempRepo(tempRoot);
   }
 }
 

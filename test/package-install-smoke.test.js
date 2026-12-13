@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
-import { createTestNamespace } from "../src/test-fixtures.js";
+import { createTestNamespace, removeTestNamespace } from "../src/test-fixtures.js";
 import { spawnPortable } from "./helpers/spawn-portable.js";
 
 const repoRoot = process.cwd();
@@ -34,13 +34,14 @@ function assertStdoutContainsIfAvailable(result, pattern) {
   }
 }
 
-test("packed package installs and supports the documented runtime/helper flow", async () => {
+test("packed package installs and supports the documented runtime/helper flow", async (t) => {
   const tempRoot = createTestNamespace("meta-architect-packaged");
+  t.after(() => removeTestNamespace(tempRoot));
   const installRoot = path.join(tempRoot, "global");
   const workRoot = path.join(tempRoot, "project");
   const codexHome = path.join(tempRoot, "codex-home");
   const outputPath = path.join(tempRoot, "codex-output.json");
-  const tarballPath = path.join(tempRoot, "jstn-sdk-ma-0.15.5.tgz");
+  const tarballPath = path.join(tempRoot, `jstn-sdk-ma-${packageVersion}.tgz`);
 
   await fs.mkdir(installRoot, { recursive: true });
   await fs.mkdir(workRoot, { recursive: true });
@@ -277,13 +278,14 @@ test("packed package installs and supports the documented runtime/helper flow", 
   await fs.rm(tarballPath, { force: true });
 });
 
-test("packed package supports the golden-path onboarding flow", async () => {
+test("packed package supports the golden-path onboarding flow", async (t) => {
   const tempRoot = createTestNamespace("meta-architect-onboarding");
+  t.after(() => removeTestNamespace(tempRoot));
   const installRoot = path.join(tempRoot, "global");
   const workRoot = path.join(tempRoot, "project");
   const codexHome = path.join(tempRoot, "codex-home");
   const outputPath = path.join(tempRoot, "codex-output.json");
-  const tarballPath = path.join(tempRoot, "jstn-sdk-ma-0.15.5.tgz");
+  const tarballPath = path.join(tempRoot, `jstn-sdk-ma-${packageVersion}.tgz`);
 
   await fs.mkdir(installRoot, { recursive: true });
   await fs.mkdir(workRoot, { recursive: true });

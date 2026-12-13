@@ -24,14 +24,12 @@ claim an external or human-only result that was not exercised.
 - `npm run check` — passed.
 - `npm run skills:validate` — all bundled lanes valid.
 - `npm run plugin:verify` — passed.
-- `npm run release:verify` — passed for package `@jstn-sdk/ma@0.15.5`.
+- `npm run release:verify` — passed for package `@jstn-sdk/ma@0.15.6`.
 - `node bin/ma.js case-study verify` — passed with the current implementation
   fingerprint.
-- `npm run mcp:release:verify` — the replacement endpoint responds to MCP
-  initialize, but the deployed server reports `0.15.2` while this checkout is
-  `0.15.5`; release verification correctly fails closed on that deployment
-  drift. The local verifier and version-drift tests remain covered by
-  `test/mcp-release-verify.test.js`.
+- `npm run mcp:release:verify` — the managed `MA-MCP` endpoint responds to MCP
+  initialize and reports `0.15.6`, matching this checkout. The local verifier
+  and version-drift tests remain covered by `test/mcp-release-verify.test.js`.
 
 The matrix intentionally does not convert unavailable external evidence into a
 passing claim. A future release can narrow or close each boundary by adding the

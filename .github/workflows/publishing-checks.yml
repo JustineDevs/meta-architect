@@ -23,4 +23,7 @@ jobs:
           # PRs cannot have a Manufact preview on the current plan, so report
           # production status without blocking the code review. A successful
           # production deployment runs the same check as a release gate.
+          # An empty branch explicitly selects production for PR events too;
+          # otherwise the action defaults to the PR head preview branch.
+          branch: ""
           fail-on: ${{ github.event_name == 'pull_request' && 'none' || 'failed' }}
