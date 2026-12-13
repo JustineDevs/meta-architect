@@ -135,10 +135,12 @@ jobs:
         with:
           name: meta-architect-release-assets-${{ env.RELEASE_TAG }}
           path: |
+            dist/jstn-sdk-ma-*.tgz
             dist/meta-architect-skills.tgz
             dist/*.deb
             dist/*.pkg.tar.xz
             dist/*.rpm
+            dist/linux-package-manifest.json
             dist/SHA256SUMS
             dist/sbom.spdx.json
             dist/release-summary.json
@@ -162,10 +164,12 @@ jobs:
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           files: |
+            dist/jstn-sdk-ma-*.tgz
             dist/meta-architect-skills.tgz
             dist/*.deb
             dist/*.pkg.tar.xz
             dist/*.rpm
+            dist/linux-package-manifest.json
             dist/SHA256SUMS
             dist/sbom.spdx.json
             dist/release-summary.json
