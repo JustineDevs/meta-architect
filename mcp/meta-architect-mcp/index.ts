@@ -1,15 +1,11 @@
 import { MCPServer } from "mcp-use";
 import { z } from "zod";
 
-const deploymentHost = (() => {
-  const configuredUrl = process.env.MCP_URL?.trim();
-  if (!configuredUrl) return undefined;
-  try {
-    return new URL(configuredUrl).hostname;
-  } catch {
-    return undefined;
-  }
-})();
+const configuredHosts = (process.env.MCP_ALLOWED_HOSTS ?? "")
+  .split(",")
+  .map((host) => host.trim())
+  .filter(Boolean);
+const allowedHosts = [...new Set(configuredHosts)];
 
 const server = new MCPServer({
   name: "meta-architect-mcp",
@@ -21,20 +17,12 @@ const server = new MCPServer({
     "Use the workflow tool when a user wants to turn a coding goal into a safe, evidence-backed next action. This server does not access or modify a user's repository.",
   websiteUrl: "https://ma.jstn.site",
   skills: true,
-  // Keep the public deployment bound to known hostnames. Manufact assigns a
-  // deployment hostname and exposes it as MCP_URL; include that exact hostname
-  // so the platform health check can reach the handler without disabling
-  // mcp-use's Host-header validation and DNS-rebinding protection.
-  allowedHosts: [
-    "ma.jstn.site",
-    "calm-cloud-0d8ea.run.mcp-use.com",
-    "calm-cloud-0d8ea.run.mcp-use.com:3000",
-    "localhost",
-    "localhost:3000",
-    "127.0.0.1",
-    "127.0.0.1:3000",
-    ...(deploymentHost ? [deploymentHost] : []),
-  ],
+  // mcp-use enables localhost Host validation by default. Manufact reaches the
+  // process through an internal hostname, so bind publicly as intended for a
+  // managed edge. The platform edge remains the public boundary; operators
+  // exposing the process directly can set MCP_ALLOWED_HOSTS for an allowlist.
+  host: "0.0.0.0",
+  ...(allowedHosts.length > 0 ? { allowedHosts } : {}),
   // Do not enable mcp-use's Origin allowlist here. Native MCP clients and
   // hosted publishing checkers can send non-website or opaque origins, which
   // mcp-use correctly rejects with HTTP 403 when an origin allowlist exists.
