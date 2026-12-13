@@ -35,19 +35,10 @@ const server = new MCPServer({
     "127.0.0.1:3000",
     ...(deploymentHost ? [deploymentHost] : []),
   ],
-  // Browser clients may send Origin on MCP POST requests. Requests without an
-  // Origin (the normal native-client case) remain valid, while browser origins
-  // are restricted to known first-party MCP hosts.
-  allowedOrigins: [
-    "ma.jstn.site",
-    "calm-cloud-0d8ea.run.mcp-use.com",
-    "chatgpt.com",
-    "chat.openai.com",
-    "platform.openai.com",
-    "claude.ai",
-    "www.claude.ai",
-    ...(deploymentHost ? [deploymentHost] : []),
-  ],
+  // Do not enable mcp-use's Origin allowlist here. Native MCP clients and
+  // hosted publishing checkers can send non-website or opaque origins, which
+  // mcp-use correctly rejects with HTTP 403 when an origin allowlist exists.
+  // Host validation above remains enabled to protect against DNS rebinding.
   icons: [
     {
       src: "icon.svg",
