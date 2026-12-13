@@ -9,6 +9,8 @@ export const runtimeSchemaVersion = "0.1.0";
 // unknown contracts.
 const schemaOwnedFiles = new Set([
   "mcp/source-registry.json",
+  "mcp/library-registries.json",
+  "mcp/library-collections.json",
   ".ma/context/technology-capability-matrix.json",
 ]);
 

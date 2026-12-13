@@ -87,6 +87,14 @@ async function createCommonRoot(root, packArtifactPath) {
   run("tar", ["-xzf", packArtifactPath, "-C", libRoot, "--strip-components=1", "package"], {
     cwd: repoRoot,
   });
+  // Native packages do not run npm install after extraction. Install the
+  // production dependency tree into the package so the standalone `ma`
+  // command can resolve imports such as update-notifier on a clean host.
+  run(
+    "npm",
+    ["install", "--omit=dev", "--ignore-scripts", "--no-package-lock", "--prefix", libRoot],
+    { cwd: repoRoot },
+  );
   const agentCompatSource = path.join(repoRoot, "node_modules", "@jstn-sdk", "agents");
   const agentCompatTarget = path.join(libRoot, "node_modules", "@jstn-sdk", "agents");
   await fsp.access(agentCompatSource);

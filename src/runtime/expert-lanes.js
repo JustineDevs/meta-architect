@@ -49,7 +49,7 @@ export const expertLanes = Object.freeze([
     outputs: ["runtime-model", "failure-matrix", "integration-evidence"],
     dossier: "reliability-and-recovery",
     dossierSources: ["google-secure-reliable-systems-reference"],
-    sourceRoles: ["project", "authoritative", "runtime"],
+    sourceRoles: ["project", "authoritative", "reference", "runtime"],
     invariants: ["Failure paths are explicit", "Retries are bounded and idempotent"],
     nextLanes: ["vet", "vibe", "build"],
   },
@@ -64,7 +64,7 @@ export const expertLanes = Object.freeze([
     outputs: ["threat-model", "security-receipt", "required-controls", "residual-risks"],
     dossier: "security-verification",
     dossierSources: ["owasp-asvs-authoritative", "slsa-authoritative"],
-    sourceRoles: ["project", "authoritative", "runtime"],
+    sourceRoles: ["project", "authoritative", "reference", "runtime"],
     invariants: ["Critical findings block progress", "Secrets never enter shared receipts"],
     nextLanes: ["flow", "vibe", "build"],
   },
@@ -109,7 +109,7 @@ export const expertLanes = Object.freeze([
     outputs: ["file-change-receipt", "test-receipt", "package-receipt", "release-decision"],
     dossier: "supply-chain-readiness",
     dossierSources: ["slsa-authoritative", "google-secure-reliable-systems-reference"],
-    sourceRoles: ["project", "runtime"],
+    sourceRoles: ["project", "reference", "authoritative", "runtime"],
     invariants: ["Fresh verification is required", "Rollback is defined before release"],
     nextLanes: [],
   },
@@ -121,6 +121,13 @@ function assertStringArray(value, label) {
   }
 }
 
+function assertUniqueStringArray(value, label) {
+  assertStringArray(value, label);
+  if (new Set(value).size !== value.length) {
+    throw new Error(`${label} must not contain duplicates`);
+  }
+}
+
 export function validateExpertLane(lane) {
   if (!lane || typeof lane !== "object" || Array.isArray(lane)) {
     throw new Error("Expert lane must be an object");
@@ -128,17 +135,17 @@ export function validateExpertLane(lane) {
   if (!laneIds.includes(lane.id) || lane.skill !== `$${lane.id}`) {
     throw new Error(`Unsupported expert lane identity: ${lane.id ?? "(missing)"}`);
   }
-  for (const field of [
-    "owns",
-    "doesNotOwn",
-    "inputs",
-    "outputs",
-    "sourceRoles",
-    "invariants",
-    "nextLanes",
-    "dossierSources",
-  ]) {
-    assertStringArray(lane[field], `${lane.id}.${field}`);
+  for (const field of ["owns", "doesNotOwn", "inputs", "outputs", "sourceRoles", "invariants"]) {
+    assertUniqueStringArray(lane[field], `${lane.id}.${field}`);
+  }
+  for (const field of ["nextLanes", "dossierSources"]) {
+    assertUniqueStringArray(lane[field], `${lane.id}.${field}`);
+  }
+  if (lane.nextLanes.some((nextLane) => !laneIds.includes(nextLane))) {
+    throw new Error(`${lane.id}.nextLanes contains an unsupported lane`);
+  }
+  if (lane.owns.some((owned) => lane.doesNotOwn.includes(owned))) {
+    throw new Error(`${lane.id}.owns and doesNotOwn must be disjoint`);
   }
   if (typeof lane.dossier !== "string" || !lane.dossier.trim()) {
     throw new Error(`${lane.id}.dossier is required`);
@@ -181,6 +188,9 @@ export function createLaneReceipt({
   if (!laneStatuses.has(status)) throw new Error(`Unsupported lane status: ${status}`);
   if (typeof decision !== "string" || !decision.trim())
     throw new Error("Lane decision is required");
+  if (status === "completed" && (!Array.isArray(evidence) || evidence.length === 0)) {
+    throw new Error(`Completed lane ${resolved.id} requires evidence`);
+  }
   if (!Array.isArray(outputs) || outputs.some((output) => typeof output !== "string"))
     throw new Error("Lane outputs must be a string array");
   const unsupportedOutputs = outputs.filter((output) => !resolved.outputs.includes(output));

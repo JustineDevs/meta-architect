@@ -137,7 +137,36 @@ test("packed package installs and supports the documented runtime/helper flow", 
 
   await fs.access(path.join(workRoot, ".ma", "release.json"));
   await fs.access(path.join(workRoot, ".ma", "decisions.json"));
-  await fs.access(path.join(workRoot, ".ma", "skills", "arch.skill.md"));
+  const generatedArchSkill = await fs.readFile(
+    path.join(workRoot, ".ma", "skills", "arch.skill.md"),
+    "utf8",
+  );
+  assert.match(generatedArchSkill, /# Arch/);
+  assert.match(generatedArchSkill, /ma run '\$arch'/);
+  assert.match(generatedArchSkill, /chat response[\s\S]*not[\s\S]*completion/i);
+  await fs.writeFile(
+    path.join(workRoot, ".ma", "skills", "arch.skill.md"),
+    "# `$arch`\n\nProduces blueprint architecture, stack rationale, subsystem design, and tradeoffs.\n",
+  );
+  const legacyRepairResult = spawnPortable(maBin, ["setup"], {
+    cwd: workRoot,
+    env: {
+      ...process.env,
+      PATH: `${path.join(installRoot, "bin")}:${process.env.PATH}`,
+    },
+    encoding: "utf8",
+  });
+  assert.equal(
+    legacyRepairResult.status,
+    0,
+    legacyRepairResult.stderr || legacyRepairResult.stdout,
+  );
+  const repairedArchSkill = await fs.readFile(
+    path.join(workRoot, ".ma", "skills", "arch.skill.md"),
+    "utf8",
+  );
+  assert.match(repairedArchSkill, /ma run '\$arch'/);
+  assert.match(repairedArchSkill, /chat response[\s\S]*not[\s\S]*completion/i);
   await fs.access(path.join(workRoot, ".ma", "context", "project.md"));
   await fs.access(path.join(workRoot, ".ma", "context", "learning-loop-core.json"));
   await fs.access(path.join(workRoot, ".ma", "specs", "architecture.md"));

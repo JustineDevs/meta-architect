@@ -93,7 +93,7 @@ The earlier `/tmp/agent-compat-evidence/*` paths were ephemeral session artifact
 
 Run `ma verify --agents-live --json` to execute safe `--version` probes for
 registered hosts and combine them with the 55-target skill-distribution check.
-Results are intentionally separated into `runtime-verified`,
+Results are intentionally separated into `host-probed`,
 `distribution-only`, and `blocked`; distribution artifacts never become
 production evidence by themselves.
 

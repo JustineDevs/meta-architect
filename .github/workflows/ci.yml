@@ -106,6 +106,9 @@ jobs:
       - name: Pack skills bundle
         run: npm run skills:pack
 
+      - name: Install RPM tooling
+        run: sudo apt-get update && sudo apt-get install -y rpm
+
       - name: Build Linux native packages
         run: npm run linux:packages:build
 

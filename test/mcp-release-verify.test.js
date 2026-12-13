@@ -8,6 +8,29 @@ import test from "node:test";
 const root = process.cwd();
 const verifier = path.join(root, "scripts", "mcp-release-verify.mjs");
 const packageVersion = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version;
+const canonicalEndpoint = "https://calm-cloud-0d8ea.run.mcp-use.com/mcp";
+
+test("canonical hosted MCP endpoint is consistent across release and plugin configuration", () => {
+  const verifierSource = fs.readFileSync(verifier, "utf8");
+  const pluginConfig = fs.readFileSync(
+    path.join(root, "plugins", "meta-architect", ".mcp.json"),
+    "utf8",
+  );
+  const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+  assert.match(verifierSource, new RegExp(canonicalEndpoint.replaceAll(".", "\\.")));
+  assert.match(pluginConfig, new RegExp(canonicalEndpoint.replaceAll(".", "\\.")));
+  assert.match(readme, new RegExp(canonicalEndpoint.replaceAll(".", "\\.")));
+  assert.doesNotMatch(verifierSource, /https:\/\/ma\.jstn\.site\/mcp/);
+  assert.doesNotMatch(pluginConfig, /https:\/\/ma\.jstn\.site\/mcp/);
+});
+
+test("MCP deployment security allows the assigned runtime hostname without disabling validation", () => {
+  const source = fs.readFileSync(path.join(root, "mcp", "meta-architect-mcp", "index.ts"), "utf8");
+  assert.match(source, /process\.env\.MCP_URL/);
+  assert.match(source, /allowedHosts: \[/);
+  assert.match(source, /allowedOrigins: \[/);
+  assert.match(source, /\.\.\.\(deploymentHost \? \[deploymentHost\] : \[\]\)/);
+});
 
 async function runVerifier(version) {
   const server = http.createServer((_request, response) => {

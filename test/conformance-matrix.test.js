@@ -31,7 +31,7 @@ test("conformance matrix lists every lane, subsystem, and vendor surface separat
 test("live conformance evidence updates only the named vendor surfaces", () => {
   const matrix = createConformanceMatrix({
     liveReport: {
-      results: [{ target: "codex", status: "runtime-verified", version: "test" }],
+      results: [{ target: "codex", status: "host-probed", version: "test" }],
     },
   });
   const codex = matrix.entries.find(
@@ -40,6 +40,6 @@ test("live conformance evidence updates only the named vendor surfaces", () => {
   const cursor = matrix.entries.find(
     (entry) => entry.category === "vendor-surface" && entry.id === "cursor",
   );
-  assert.match(codex.live_runtime_proof, /runtime-verified/);
+  assert.match(codex.live_runtime_proof, /host-probed/);
   assert.match(cursor.live_runtime_proof, /requires verify --agents-live/);
 });

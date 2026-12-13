@@ -79,6 +79,11 @@ export async function verifyLiveAgentMatrix({
         results.push({
           target,
           status: distributionResult?.ok ? "distribution-only" : "blocked",
+          proof: {
+            distribution: distributionResult?.ok === true,
+            host_version_probe: false,
+            authenticated_goal: false,
+          },
           version: null,
           command: null,
           distribution: distributionResult?.ok === true,
@@ -90,7 +95,12 @@ export async function verifyLiveAgentMatrix({
       const probe = await runVersionProbe(normalized.command, timeoutMs, normalized.args);
       results.push({
         target,
-        status: probe.ok && distributionResult?.ok ? "runtime-verified" : "blocked",
+        status: probe.ok && distributionResult?.ok ? "host-probed" : "blocked",
+        proof: {
+          distribution: distributionResult?.ok === true,
+          host_version_probe: probe.ok,
+          authenticated_goal: false,
+        },
         version: probe.version ?? null,
         command,
         distribution: distributionResult?.ok === true,
@@ -100,9 +110,13 @@ export async function verifyLiveAgentMatrix({
     return {
       schemaVersion: "0.1.0",
       record_type: "live_agent_verification",
+      verification_scope: "skill-distribution-and-host-version-probe",
+      end_to_end_execution: false,
+      execution_note:
+        "A host-probed result proves distribution plus a successful --version probe only. It does not prove an authenticated goal, worker, lane, or MCP run.",
       cwd: root,
       target_count: results.length,
-      runtime_verified: results.filter((result) => result.status === "runtime-verified").length,
+      host_probed: results.filter((result) => result.status === "host-probed").length,
       distribution_only: results.filter((result) => result.status === "distribution-only").length,
       blocked: results.filter((result) => result.status === "blocked").length,
       results,

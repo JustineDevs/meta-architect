@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "caseStudyId": "hld-lld-ambios-real-world-2026-12-12",
+  "capability": "evidence-bound HLD and LLD generation",
+  "capabilities": ["$arch", "design-contract", "project-profile", "hld", "lld"],
+  "scenario": "A maintainer evaluates the AmbiOS-AI repository as a second real project and needs architecture artifacts that describe the target system rather than Meta-Architect itself or a package dependency graph.",
+  "userAction": "Copy AmbiOS-AI into an isolated non-Git temporary workspace; run `ma setup`; capture a project brief; run `ma run '$arch'` with live MCP disabled; validate the generated HLD and LLD against the design contract.",
+  "expectedOutcome": "The generated artifacts include a target-project fingerprint, observed production boundaries, project-specific technology bindings, Mermaid application flow, required HLD/LLD sections, and explicit unknowns when production relationships cannot be proven.",
+  "observedOutcome": "Setup and architecture execution completed. Both artifacts carried the same 64-character implementation fingerprint. The HLD included nine observed application boundaries and a Mermaid application-flow section. The LLD used those observed boundaries and technology inventory instead of Meta-Architect's own CLI/runtime components. The validator passed while preserving INSUFFICIENT confidence and the unknown that no cross-boundary production import relationship was verified.",
+  "environment": "AmbiOS-AI copied to an isolated temporary directory without `.git`, `node_modules`, or `.ma`; Meta-Architect checkout; Node.js 22.23.2; MA_DISABLE_LIVE_MCP=1; no source-project mutation or credentials.",
+  "evidence": [
+    "ma setup -> completed",
+    "ma idea -> idea_status=CLEAR",
+    "ma run '$arch' -> architecture_status=APPROVED",
+    ".ma/specs/architecture.md -> target fingerprint, observed boundary table, Mermaid application flow",
+    ".ma/specs/low-level-design.md -> target boundaries, technology bindings, boundary-flow diagram, Test mapping",
+    "validateDesignArtifacts -> valid=true with matching HLD/LLD fingerprints",
+    "node --test test/design-contract.test.js -> 3 passed, including non-Git fingerprint and missing-fingerprint regressions"
+  ],
+  "evidenceByCapability": {
+    "$arch": ["ma run '$arch' -> completed", ".ma/release.json -> architecture_status=APPROVED"],
+    "design-contract": [
+      "validateDesignArtifacts -> valid=true",
+      "test/design-contract.test.js -> missing fingerprints rejected"
+    ],
+    "project-profile": [
+      ".ma/profiles/current-project/<fingerprint>.json -> production-only boundaries and explicit unknowns"
+    ],
+    "hld": [
+      ".ma/specs/architecture.md -> observed application boundaries and application-flow Mermaid diagram"
+    ],
+    "lld": [
+      ".ma/specs/low-level-design.md -> project-derived component ownership and technology bindings"
+    ]
+  },
+  "limitations": "This proves deterministic, fingerprinted, project-derived artifact generation and fail-closed handling of missing relationships. It does not certify that AmbiOS-AI's undocumented runtime architecture is complete; the profile's INSUFFICIENT confidence and unresolved production edges remain visible and require source tracing or owner confirmation.",
+  "status": "Proven",
+  "implementationFingerprint": "706ad4dde230a9d5b5a9b0e1ab80b47b80539e645229845001a9b27fc65ca707",
+  "recordedAt": "2026-12-12T13:13:02.000Z"
+}

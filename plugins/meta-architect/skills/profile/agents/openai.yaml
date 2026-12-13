@@ -1,0 +1,4 @@
+interface:
+  display_name: "$profile"
+  short_description: "Read-only Project DNA and architecture profile"
+  default_prompt: "Use $profile to inspect the requested project, persist the fingerprinted profile and Mermaid diagram under .ma/profiles when workspace access is available, then show the same dossier in chat. Separate facts from inferences and unknowns; report saved paths or explicitly state when persistence is unavailable."

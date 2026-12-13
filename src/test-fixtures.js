@@ -6,6 +6,8 @@ import {
   lstatSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -30,6 +32,7 @@ const EXCLUDED_DIRS = new Set([
   ".turbo",
   ".vercel",
   "coverage",
+  "public",
 ]);
 const generatedRoots = new Set();
 let budgetQueue = Promise.resolve();
@@ -56,6 +59,29 @@ function ensureExitHook() {
   });
 }
 
+function pruneStaleTestNamespacesSync() {
+  for (const entry of readdirSync(TEST_ROOT, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === path.basename(RETENTION_ROOT)) continue;
+    const root = path.join(TEST_ROOT, entry.name);
+    const marker = path.join(root, ".active");
+    let pid;
+    try {
+      pid = Number.parseInt(readFileSync(marker, "utf8").trim(), 10);
+    } catch {
+      continue;
+    }
+    if (!Number.isInteger(pid) || pid <= 0) {
+      rmSync(root, { recursive: true, force: true });
+      continue;
+    }
+    try {
+      process.kill(pid, 0);
+    } catch (error) {
+      if (error?.code === "ESRCH") rmSync(root, { recursive: true, force: true });
+    }
+  }
+}
+
 export function createTestNamespace(testName) {
   assertRealTestRootSync(TEST_ROOT);
   mkdirSync(TEST_ROOT, { recursive: true, mode: 0o700 });
@@ -64,6 +90,7 @@ export function createTestNamespace(testName) {
   } catch {
     // The OS may reject chmod on an unusual temporary filesystem.
   }
+  pruneStaleTestNamespacesSync();
   mkdirSync(RETENTION_ROOT, { recursive: true, mode: 0o700 });
   const suffix = `${Date.now().toString(36)}-${randomUUID().slice(0, 8)}`;
   const root = mkdtempSync(path.join(TEST_ROOT, `${safeTestName(testName)}-${suffix}-`));
@@ -281,6 +308,7 @@ async function copyProjectFixtureInternal(sourceRoot, targetRoot, options = {}) 
       "--exclude=.turbo",
       "--exclude=.vercel",
       "--exclude=coverage",
+      "--exclude=public",
       "--exclude=.active",
       "--no-links",
       `${source}${path.sep}`,

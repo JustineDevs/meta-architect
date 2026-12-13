@@ -40,7 +40,7 @@ const cleanRelease = {
 const realisticReleaseHardeningIdea =
   "Harden Meta-Architect v0.1.13 semantic core with Obsidian vault context, Ralph execution proof, context economy, and package-gated release evidence";
 
-test("maestro advances one bounded manager action per call and stops on unchanged blockers", async () => {
+test("maestro advances one bounded manager action per call with pinned upstream evidence", async () => {
   const tempRoot = await createTempRepo("meta-architect-flow-", repoRoot);
   await fs.mkdir(path.join(tempRoot, ".ma"), { recursive: true });
   await fs.writeFile(
@@ -75,20 +75,21 @@ test("maestro advances one bounded manager action per call and stops on unchange
   const managerRunsBeforeRetry = JSON.parse(
     await fs.readFile(path.join(tempRoot, ".ma", "state", "manager-runs.json"), "utf8"),
   );
-  const blockedRun = managerRunsBeforeRetry.runs.at(-1);
-  assert.equal(blockedRun.state, "blocked");
-  assert.match(blockedRun.retry.lastReason, /without changing a release gate/);
-  await runMaestro();
-  const managerRunsAfterRetry = JSON.parse(
-    await fs.readFile(path.join(tempRoot, ".ma", "state", "manager-runs.json"), "utf8"),
+  assert.equal(managerRunsBeforeRetry.runs.length, 3);
+  assert.deepEqual(
+    managerRunsBeforeRetry.runs.map((run) => run.dispatchPlan.gated.map((gate) => gate.skill)),
+    [["$arch"], ["$sage"], ["$flow"]],
   );
-  assert.equal(managerRunsAfterRetry.runs.length, managerRunsBeforeRetry.runs.length);
+  assert.equal(
+    managerRunsBeforeRetry.runs.every((run) => run.state === "completed"),
+    true,
+  );
 
   const releaseState = await loadReleaseState();
   assert.equal(releaseState.idea_status, "CLEAR");
   assert.equal(releaseState.architecture_status, "APPROVED");
-  assert.equal(releaseState.evidence_status, "PARTIAL");
-  assert.equal(releaseState.logic_status, "PENDING");
+  assert.equal(releaseState.evidence_status, "VERIFIED");
+  assert.equal(releaseState.logic_status, "GREEN");
   assert.equal(releaseState.security_status, "PENDING");
   assert.equal(releaseState.experience_status, "PENDING");
   assert.equal(evaluateBuildGate(releaseState).allowed, false);
@@ -137,6 +138,7 @@ test("maestro advances one bounded manager action per call and stops on unchange
   assert.match(projectContext, /Harden Meta-Architect v0\.1\.13 semantic core/);
   assert.deepEqual(listSkills(), [
     "$maestro",
+    "$profile",
     "$arch",
     "$sage",
     "$flow",
@@ -163,7 +165,10 @@ test("maestro advances one bounded manager action per call and stops on unchange
     architectureSpec,
     /Blueprint derived from idea: Harden Meta-Architect v0\.1\.13 semantic core/,
   );
-  assert.match(implementationPlan, /Validate evidence through approved GitMCP sources/);
+  assert.match(
+    implementationPlan,
+    /Validate evidence through official registries and pinned upstream sources/,
+  );
   assert.match(architectureSpec, /## Runtime Context/);
   assert.match(architectureSpec, /## Architecture Style Review/);
   assert.match(
@@ -321,6 +326,14 @@ test("maestro build lane executes a declared workspace mutation and records comp
   await fs.writeFile(
     path.join(tempRoot, ".ma", "decisions.json"),
     `${JSON.stringify({ ...cleanDecisions, ...readyState }, null, 2)}\n`,
+  );
+  await fs.writeFile(
+    path.join(tempRoot, ".ma", "specs", "architecture.md"),
+    "## Problem Statement\n## Blueprint Summary\n## Architecture Style Review\n",
+  );
+  await fs.writeFile(
+    path.join(tempRoot, ".ma", "specs", "low-level-design.md"),
+    "## Component ownership\n## Interfaces and errors\n## State and invariants\n## Failure and recovery\n## Test mapping\n",
   );
 
   const result = await runBuildLane({

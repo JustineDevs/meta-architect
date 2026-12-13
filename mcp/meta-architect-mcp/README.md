@@ -6,7 +6,7 @@ It is an MCP application project, not the CLI package or plugin bundle.
 Production endpoint:
 
 ```text
-https://ma.jstn.site/mcp
+https://calm-cloud-0d8ea.run.mcp-use.com/mcp
 ```
 
 The server exposes two tools:
@@ -25,14 +25,14 @@ Use the production URL directly; no project-local MCP wrapper is required.
 ### Codex
 
 ```bash
-codex mcp add meta-architect --url https://ma.jstn.site/mcp
+codex mcp add meta-architect --url https://calm-cloud-0d8ea.run.mcp-use.com/mcp
 codex mcp list
 ```
 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http meta-architect https://ma.jstn.site/mcp
+claude mcp add --transport http meta-architect https://calm-cloud-0d8ea.run.mcp-use.com/mcp
 claude mcp list
 ```
 

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "library_registry_catalog",
+  "policy": {
+    "readOnly": true,
+    "registryMetadataIsCandidateEvidence": true,
+    "registryMetadataUnlocksRecommendation": false,
+    "exactPackageIdentityRequired": true
+  },
+  "registries": [
+    {
+      "id": "npm",
+      "ecosystem": "javascript",
+      "authority": "npm Registry",
+      "metadataUrl": "https://registry.npmjs.org/{package}",
+      "documentation": "https://github.com/npm/registry/blob/main/docs/responses/package-metadata.md",
+      "packageNamePattern": "^(?:@[A-Za-z0-9_.-]+\\/)?[A-Za-z0-9_.-]+$"
+    },
+    {
+      "id": "pypi",
+      "ecosystem": "python",
+      "authority": "Python Package Index",
+      "metadataUrl": "https://pypi.org/pypi/{package}/json",
+      "documentation": "https://warehouse.pypa.io/api-reference/json.html",
+      "packageNamePattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    {
+      "id": "crates",
+      "ecosystem": "rust",
+      "authority": "crates.io",
+      "metadataUrl": "https://crates.io/api/v1/crates/{package}",
+      "documentation": "https://crates.io/data-access",
+      "packageNamePattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    {
+      "id": "nuget",
+      "ecosystem": "dotnet",
+      "authority": "NuGet",
+      "metadataUrl": "https://api.nuget.org/v3/registration5-semver1/{package}/index.json",
+      "documentation": "https://learn.microsoft.com/nuget/api/registration-base-url-resource",
+      "packageNamePattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    }
+  ]
+}

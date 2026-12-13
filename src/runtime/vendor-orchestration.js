@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { detectInstalled, getAgent, resolveAgentCommand } from "../agents.js";
 import { safeSpawnSync } from "../process-utils.js";
 
@@ -230,7 +232,63 @@ function probeCommand(command) {
   };
 }
 
-export function runVendorInvocation(invocation, { cwd = process.cwd(), env = process.env } = {}) {
+function readCanonicalVendorState(cwd) {
+  const read = (name) => {
+    try {
+      return fs.readFileSync(path.join(cwd, ".ma", name), "utf8");
+    } catch (error) {
+      if (error?.code === "ENOENT") return null;
+      throw error;
+    }
+  };
+  return { release: read("release.json"), decisions: read("decisions.json") };
+}
+
+function writeVendorExecutionReceipt(cwd, invocation, result, before, after) {
+  const canonicalStateChanged =
+    before.release !== after.release || before.decisions !== after.decisions;
+  const receiptPath = path.join(
+    cwd,
+    ".ma",
+    "evidence",
+    "vendor-execution",
+    `${Date.now()}-${invocation.agent}.json`,
+  );
+  fs.mkdirSync(path.dirname(receiptPath), { recursive: true });
+  fs.writeFileSync(
+    receiptPath,
+    `${JSON.stringify(
+      {
+        schemaVersion: "1.0.0",
+        record_type: "vendor_execution_receipt",
+        agent: invocation.agent,
+        mode: invocation.mode,
+        dispatch: invocation.dispatch,
+        command: invocation.command,
+        exitCode: result.status,
+        canonicalStateChanged,
+        before: {
+          releasePresent: before.release !== null,
+          decisionsPresent: before.decisions !== null,
+        },
+        after: {
+          releasePresent: after.release !== null,
+          decisionsPresent: after.decisions !== null,
+        },
+        recordedAt: new Date().toISOString(),
+      },
+      null,
+      2,
+    )}\n`,
+    { mode: 0o600 },
+  );
+  return { canonicalStateChanged, receiptPath };
+}
+
+export function runVendorInvocation(
+  invocation,
+  { cwd = process.cwd(), env = process.env, requireCanonicalProgress = false } = {},
+) {
   if (!invocation?.supported) {
     throw new Error(
       `Vendor orchestration is unsupported: ${invocation?.reason ?? "unknown vendor"}`,
@@ -239,6 +297,12 @@ export function runVendorInvocation(invocation, { cwd = process.cwd(), env = pro
   if (!invocation.command) {
     throw new Error(`Vendor executable is not configured for ${invocation.agent}`);
   }
+  const before = requireCanonicalProgress ? readCanonicalVendorState(cwd) : null;
+  if (requireCanonicalProgress && (!before.release || !before.decisions)) {
+    throw new Error(
+      "Meta-Architect runtime state is missing; run `ma setup` before vendor dispatch",
+    );
+  }
   const result = safeSpawnSync(invocation.command, invocation.args, {
     cwd,
     env,
@@ -246,5 +310,16 @@ export function runVendorInvocation(invocation, { cwd = process.cwd(), env = pro
     shell: false,
   });
   if (result.error) throw result.error;
-  return typeof result.status === "number" ? result.status : 1;
+  if (!requireCanonicalProgress) return typeof result.status === "number" ? result.status : 1;
+
+  const after = readCanonicalVendorState(cwd);
+  const receipt = writeVendorExecutionReceipt(cwd, invocation, result, before, after);
+  if (result.status !== 0) return typeof result.status === "number" ? result.status : 1;
+  if (!receipt.canonicalStateChanged) {
+    console.error(
+      `Vendor exited successfully without advancing canonical MA state; receipt: ${receipt.receiptPath}`,
+    );
+    return 1;
+  }
+  return 0;
 }

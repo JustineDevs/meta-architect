@@ -1,6 +1,6 @@
 # Conformance Matrix
 
-Meta-Architect treats a lane, subsystem, and vendor surface as a separate conformance target. A target is not considered runtime-verified merely because its skill files can be distributed.
+Meta-Architect treats a lane, subsystem, and vendor surface as a separate conformance target. A target is not considered host-probed merely because its skill files can be distributed. See the [vendor support and verification matrix](./vendor-support-matrix.md) for the distinction between distribution, a host version probe, and a real end-to-end scenario.
 
 Run the matrix locally:
 
@@ -33,4 +33,4 @@ The current matrix contains **88 separate entries**:
 - 22 runtime subsystems
 - 55 vendor distribution surfaces
 
-The matrix deliberately records distribution proof separately from runtime proof. A vendor is only runtime-verified when its actual host command is installed, safely probed, and reported by `ma verify --agents-live`. Production evidence remains a separate release requirement.
+The matrix deliberately records distribution proof separately from runtime proof. A vendor is only host-probed when its actual host command is installed, safely probed, and reported by `ma verify --agents-live`; that status is still only a host probe, not an authenticated goal execution. End-to-end evidence requires the scenario receipt described in the vendor matrix. Production evidence remains a separate release requirement.

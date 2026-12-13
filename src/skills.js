@@ -11,6 +11,7 @@ import {
 import { validateMcpServers } from "./mcp-config.js";
 import { createMcpLiveClient, hasConfiguredMcpRemoteBridge } from "./mcp-live-client.js";
 import {
+  getBundledSkillsPath,
   getRepoRoot,
   getRuntimeReadPath,
   getRuntimeSubsystemPath,
@@ -23,19 +24,29 @@ import {
   saveAlignmentSentinelReport,
 } from "./runtime/alignment-sentinel.js";
 import { evaluateRuntimeBuildReadiness } from "./runtime/build-readiness.js";
+import { assertCaseStudyGate } from "./runtime/case-study.js";
 import {
   findIngestedCoreSourceForRepo,
   loadCoreSourceIngest,
 } from "./runtime/core-source-ingest.js";
+import { validateDesignArtifacts } from "./runtime/design-contract.js";
 import { launchDetachedTrack } from "./runtime/detached-provider.js";
 import { createLaneReceipt, getExpertLane } from "./runtime/expert-lanes.js";
 import {
   scanLockfilePackageExposure,
   validateMcpPolicyExposure,
 } from "./runtime/exposure-catalog.js";
+import { runBoundedFlowRecoveryProbe } from "./runtime/flow-probes.js";
+import {
+  githubRepositoryIdentity,
+  queryGitHubRepositorySource,
+  queryPinnedGitHubSource,
+} from "./runtime/github-source.js";
 import { getMergedGuidancePath } from "./runtime/guidance-stack.js";
 import { createHandoffPacket, writeHandoffPacket } from "./runtime/handoff-packets.js";
 import { createHelperReceipt } from "./runtime/helper-orchestration-core.js";
+import { writeLibraryDossiers } from "./runtime/library-dossiers.js";
+import { collectLibraryRegistryEvidence } from "./runtime/library-registry.js";
 import { applyMaestroDecision, decideMaestroLane } from "./runtime/maestro-decision-provider.js";
 import { appendMaestroEvent } from "./runtime/maestro-events.js";
 import {
@@ -56,6 +67,11 @@ import { submitTask } from "./runtime/orchestrator.js";
 import { seedPreferences } from "./runtime/preferences.js";
 import { loadProjectIndex, refreshProjectIndex } from "./runtime/project-context.js";
 import {
+  assertProfileEvidenceBound,
+  createProjectProfile,
+  writeProjectProfile,
+} from "./runtime/project-profile.js";
+import {
   createQuorumReviewReceipt,
   evaluateQuorumVotes,
   quorumDecisions,
@@ -68,6 +84,7 @@ import {
   loadRuntimeSnapshot,
   repairRuntimeScratchpadArtifacts,
 } from "./runtime/runtime-state.js";
+import { buildSageCandidateMatrix } from "./runtime/sage-research.js";
 import { migrateSchemas } from "./runtime/schema-migrations.js";
 import {
   brokerSkillsForTask,
@@ -76,6 +93,9 @@ import {
 import { loadSourceRegistry } from "./runtime/source-registry.js";
 import { createTaskContract, writeTaskContract } from "./runtime/task-contracts.js";
 import { executeWorkspaceTask } from "./runtime/task-executor.js";
+import { createTddBehaviorContract } from "./runtime/tdd-contract.js";
+import { createVetCompositionPlan } from "./runtime/vet-composition.js";
+import { registerWorkspace } from "./runtime/workspaces.js";
 import {
   seedRuntimeArtifacts,
   writeArchitectureArtifacts,
@@ -99,6 +119,7 @@ import { syncStatusUpdates } from "./state-sync.js";
 
 const skillNames = [
   "$maestro",
+  "$profile",
   "$arch",
   "$sage",
   "$flow",
@@ -125,10 +146,12 @@ const architectureStyleCatalog = Object.freeze([
 const workflowTemplates = {
   "maestro.skill.md":
     "# `$maestro`\n\nThe autonomous Meta-Architect workflow. Inspect runtime state, use live Jev routing when TypeSafe credentials are configured, otherwise use the bounded local policy, execute one eligible action through the owning lane, and persist the decision and evidence. Users do not need to select the next lane manually.\n",
+  "profile.skill.md":
+    "# `$profile`\n\nRead-only Project DNA dossier. Inspect the current project or an explicitly supplied codebase, explain each finding in codebase-specific terms, separate observed facts from inferences and unknowns, describe production versus test-only technology usage, and render a Mermaid application-boundary diagram. Architecture nodes require production-source evidence and architecture edges require resolvable production imports. Never render package dependencies, tests, fixtures, or a linear folder chain as the system design; omit unsupported relationships and record them as unknown. When workspace access is available, persist the profile and diagram under `.ma/profiles/<subject>/` before returning the same dossier inline; if persistence is unavailable, say so explicitly. Read-only MCP returns structured results without writing files. A profile informs lanes but never unlocks a gate by itself.\n",
   "arch.skill.md":
     "# `$arch`\n\nProduces blueprint architecture, stack rationale, subsystem design, and tradeoffs.\n",
   "sage.skill.md":
-    "# `$sage`\n\nMaps architectural choices to approved OSS candidates from GitMCP-backed collections.\n",
+    "# `$sage`\n\nMaps architectural choices to evidence-backed OSS candidates using official library registries, reusable dossiers, pinned upstream sources, and optional MCP refresh transports.\n",
   "vet.skill.md": "# `$vet`\n\nAudits security posture, CVE signals, and safer alternatives.\n",
   "flow.skill.md": "# `$flow`\n\nValidates logic, state transitions, and unresolved blockers.\n",
   "vibe.skill.md":
@@ -145,6 +168,58 @@ const workflowTemplates = {
   "sync.skill.md":
     "# `$sync`\n\nReserved for refreshing mapped MCP sources and availability records.\n",
 };
+
+const nativeWorkflowSkillNames = Object.freeze({
+  "maestro.skill.md": "maestro",
+  "profile.skill.md": "profile",
+  "arch.skill.md": "arch",
+  "sage.skill.md": "sage",
+  "flow.skill.md": "flow",
+  "vet.skill.md": "vet",
+  "vibe.skill.md": "vibe",
+  "build.skill.md": "build",
+  "align.skill.md": "align",
+  "diagnose.skill.md": "diagnose",
+  "tdd.skill.md": "tdd",
+  "cleanup.skill.md": "cleanup",
+});
+
+function runtimeSkillExecutionContract(skillName) {
+  const command = skillName === "profile" ? "ma profile" : `ma run '$${skillName}'`;
+  return `
+
+## Runtime execution contract
+
+This project-local file is a generated bridge to the packaged Meta-Architect
+skill. It is not permission to simulate a lane in chat. When the local MA CLI
+is available, execute the real transition with \`${command}\` from the project
+root. Do not edit \`.ma/release.json\` or \`.ma/decisions.json\` manually.
+
+After execution, inspect the canonical \`.ma/release.json\` and the latest
+decision entry. A chat response, prose answer, or hand-authored artifact is not
+completion.
+The lane is complete only when the owning runtime command succeeds, the
+canonical status matches the lane result, and fresh verification evidence is
+recorded. If the CLI is unavailable, report the blocker instead of claiming
+that the lane ran.
+`;
+}
+
+async function loadWorkflowTemplates() {
+  const templates = { ...workflowTemplates };
+  await Promise.all(
+    Object.entries(nativeWorkflowSkillNames).map(async ([fileName, skillName]) => {
+      try {
+        const source = await fs.readFile(getBundledSkillsPath(skillName, "SKILL.md"), "utf8");
+        templates[fileName] = `${source.trimEnd()}${runtimeSkillExecutionContract(skillName)}\n`;
+      } catch {
+        templates[fileName] =
+          `${templates[fileName].trimEnd()}${runtimeSkillExecutionContract(skillName)}\n`;
+      }
+    }),
+  );
+  return templates;
+}
 
 export function listSkills() {
   return skillNames;
@@ -532,7 +607,22 @@ export async function runBuildLane({
   const authority = await assertLeaderAuthority(actor);
   const runtimeSnapshot = await loadRuntimeSnapshot();
   const runtimeSummary = createRuntimeSummary(runtimeSnapshot);
+  if (runtimeSnapshot.release.build_status === "DONE") {
+    return {
+      status: "DONE",
+      nextTrigger: "ma merge dev main",
+      blockers: [],
+      idempotent: true,
+    };
+  }
   const evaluation = evaluateRuntimeBuildReadiness(runtimeSnapshot.release, runtimeSummary);
+
+  const design = await validateDesignArtifacts(getRepoRoot());
+  if (runtimeSnapshot.release.architecture_status === "APPROVED" && !design.valid) {
+    evaluation.runtimeBlockers.push(...design.errors.map((error) => `design contract: ${error}`));
+    evaluation.blockers.push(...design.errors.map((error) => `design contract: ${error}`));
+    evaluation.allowed = false;
+  }
 
   if (evaluation.controlPlaneBlockers.length > 0) {
     throw new Error(`Invalid runtime artifacts: ${evaluation.controlPlaneBlockers.join(", ")}`);
@@ -982,6 +1072,10 @@ function executeManagerHelper(helper, { releaseState, runtimeSummary, recommenda
   }
 
   if (helper.skill === "$tdd") {
+    const behaviorContract = createTddBehaviorContract({
+      objective: helper.objective,
+      traceability: ["$tdd", recommendation.nextTrigger],
+    });
     return {
       ...baseReceipt({
         observedContext: `build_status=${releaseState.build_status}; next=${recommendation.nextTrigger}`,
@@ -989,6 +1083,7 @@ function executeManagerHelper(helper, { releaseState, runtimeSummary, recommenda
       }),
       buildStatus: releaseState.build_status,
       nextTrigger: recommendation.nextTrigger,
+      behaviorContract,
     };
   }
 
@@ -1163,6 +1258,9 @@ export async function runArch() {
     content: "",
   }));
   const sourceRegistry = await loadSourceRegistry();
+  const projectProfile = await createProjectProfile({ root: getRepoRoot(), depth: "standard" });
+  assertProfileEvidenceBound(projectProfile);
+  const profileReceipt = await writeProjectProfile(projectProfile, getRepoRoot());
   const architectureReference = sourceRegistry.sources.find(
     (source) => source.id === "software-architecture-guild-reference",
   );
@@ -1187,14 +1285,60 @@ export async function runArch() {
           requiredClaims: architectureReference.requiredClaims,
         }
       : null,
+    projectProfile: {
+      fingerprint: projectProfile.fingerprint,
+      path: profileReceipt.jsonPath,
+      unknowns: projectProfile.unknowns,
+      components: projectProfile.loci.structure.components,
+      technologies: projectProfile.loci.technology.inventory,
+    },
+    applicationArchitecture: projectProfile.applicationArchitecture,
     workloadAssumptions: [
-      "single-repo operator workflow",
-      "gate-driven release discipline",
-      "file-backed runtime state",
+      {
+        metric: "request rate",
+        range: "1-10",
+        unit: "lane decisions/sec",
+        confidence: "ASSUMPTION",
+        evidence: "bounded operator workflow",
+      },
+      {
+        metric: "payload size",
+        range: "1-256",
+        unit: "KiB receipt",
+        confidence: "ASSUMPTION",
+        evidence: "file-backed runtime contract",
+      },
+      {
+        metric: "state volume",
+        range: "1-1000",
+        unit: "active tasks",
+        confidence: "ASSUMPTION",
+        evidence: "bounded workspace scope",
+      },
+      {
+        metric: "availability target",
+        range: "best effort",
+        unit: "operator session",
+        confidence: "ASSUMPTION",
+        evidence: "no production SLO supplied",
+      },
+      {
+        metric: "read/write ratio",
+        range: "9:1",
+        unit: "operations",
+        confidence: "INFERRED",
+        evidence: "read-heavy evidence workflow",
+      },
     ],
     rejectedAlternatives: [
       "Standalone second umbrella runtime surface because it would weaken Meta-Architect ownership.",
     ],
+    openQuestions: projectProfile.unknowns
+      .slice(0, 12)
+      .map(
+        (item) =>
+          `${item}; resolve with a project-specific requirement or inspectable runtime evidence`,
+      ),
     evidence: [
       `Workers detected: ${runtimeSummary.workerCount}`,
       `Workspaces detected: ${runtimeSummary.workspaceCount}`,
@@ -1203,6 +1347,7 @@ export async function runArch() {
         ? `Architecture style reference: ${architectureReference.repo} (${architectureReference.endpoint})`
         : "Architecture style reference missing from source registry",
       `Architecture styles considered: ${architectureStyleCatalog.join(", ")}`,
+      `Project DNA profile: ${projectProfile.fingerprint}`,
     ],
     blockers: [],
     nextAllowedTriggers: ["`$sage`"],
@@ -1243,6 +1388,8 @@ export async function runSage() {
   assertControlPlaneReady(runtimeSummary);
   const projectIndex = await loadProjectIndex().catch(() => null);
   const technologyMatrix = projectIndex?.project?.technologyCapabilityMatrix ?? null;
+  const projectProfile = await createProjectProfile({ root: getRepoRoot(), depth: "standard" });
+  assertProfileEvidenceBound(projectProfile);
   await seedRedactionVault();
   await seedPreferences();
   const disableLiveProbe = process.env.MA_DISABLE_LIVE_MCP === "1";
@@ -1253,9 +1400,47 @@ export async function runSage() {
     exactUpstreamMapping: server.repo,
     sourceId: sourcesByRepo.get(server.repo)?.id ?? null,
     sourceRole: sourcesByRepo.get(server.repo)?.role ?? "discovery",
+    pinnedCommit: sourcesByRepo.get(server.repo)?.commit ?? null,
     allowedLanes: sourcesByRepo.get(server.repo)?.allowedLanes ?? [],
     evidenceGrade: disableLiveProbe ? "PARTIAL" : "MISSING",
   }));
+  const registryEvidence = await collectLibraryRegistryEvidence({
+    technologies: technologyMatrix?.technologies ?? [],
+  });
+  const verifiedRegistryEvidence = registryEvidence.filter((entry) => entry.status === "VERIFIED");
+  const registryUnavailable = registryEvidence.filter((entry) => entry.status === "UNAVAILABLE");
+  const librarySourceEntries = [];
+  for (const entry of verifiedRegistryEvidence) {
+    const repository = githubRepositoryIdentity(entry.repository);
+    if (!repository) continue;
+    const source = await queryGitHubRepositorySource({ repository: entry.repository });
+    librarySourceEntries.push({
+      repo: repository,
+      endpoint: source.sourceUrl ?? `https://github.com/${repository}`,
+      category: `library-upstream:${entry.registry}`,
+      candidate: entry.package,
+      registry: entry.registry,
+      latestVersion: entry.latestVersion,
+      license: entry.license,
+      repository: entry.repository,
+      documentation: entry.homepage ?? `https://github.com/${repository}`,
+      exactUpstreamMapping: repository,
+      sourceRole: "authoritative",
+      sourceId: null,
+      pinnedCommit: source.commit ?? null,
+      allowedLanes: ["sage", "arch", "flow", "vet", "vibe", "build"],
+      evidenceGrade: source.status,
+      liveProbe: source,
+    });
+  }
+  sourceEntries.push(...librarySourceEntries);
+  await writeJson(getRuntimeWritePath("evidence", "sage", "library-registry-evidence.json"), {
+    schemaVersion: "1.0.0",
+    record_type: "sage_library_registry_evidence",
+    policy:
+      "Registry metadata informs candidate research but never independently approves a recommendation.",
+    entries: registryEvidence,
+  });
   const blockers = [];
   const idea = (await readIdeaText()) ?? "software architecture";
   let verificationSuccessCount = 0;
@@ -1289,11 +1474,14 @@ export async function runSage() {
       continue;
     }
 
-    if (disableLiveProbe) {
-      source.liveProbe = {
-        skipped: true,
-        reason: "MA_DISABLE_LIVE_MCP=1",
-      };
+    if (source.category?.startsWith("library-upstream:")) {
+      if (source.evidenceGrade === "VERIFIED") {
+        verificationSuccessCount += 1;
+      } else {
+        blockers.push(
+          `Official upstream verification failed for ${source.repo}: ${source.liveProbe?.error ?? source.liveProbe?.reason ?? source.evidenceGrade}`,
+        );
+      }
       continue;
     }
 
@@ -1303,6 +1491,25 @@ export async function runSage() {
         reason: "Discovery sources may suggest candidates but cannot unlock verified evidence.",
       };
       source.evidenceGrade = "PARTIAL";
+      continue;
+    }
+
+    const pinnedEvidence = await queryPinnedGitHubSource({
+      repo: source.repo,
+      commit: source.pinnedCommit,
+    });
+    if (pinnedEvidence.status === "VERIFIED" && process.env.MA_PREFER_MCP_EVIDENCE !== "1") {
+      source.liveProbe = pinnedEvidence;
+      source.evidenceGrade = "VERIFIED";
+      verificationSuccessCount += 1;
+      continue;
+    }
+
+    if (disableLiveProbe) {
+      source.liveProbe = {
+        skipped: true,
+        reason: "MA_DISABLE_LIVE_MCP=1; pinned GitHub content was unavailable",
+      };
       continue;
     }
 
@@ -1370,13 +1577,29 @@ export async function runSage() {
       source.exactUpstreamMapping = source.repo;
       verificationSuccessCount += 1;
     } catch (error) {
-      source.liveProbe = {
-        transport: hasConfiguredMcpRemoteBridge() ? "stdio-bridge" : "direct-sse",
-        error: error.message,
-      };
-      source.evidenceGrade = "PARTIAL";
-      source.exactUpstreamMapping = source.repo;
-      blockers.push(`Live MCP query failed for ${source.repo}: ${error.message}`);
+      const githubEvidence =
+        pinnedEvidence.status === "VERIFIED"
+          ? pinnedEvidence
+          : await queryPinnedGitHubSource({
+              repo: source.repo,
+              commit: source.pinnedCommit,
+            });
+      if (githubEvidence.status === "VERIFIED") {
+        source.liveProbe = githubEvidence;
+        source.evidenceGrade = "VERIFIED";
+        verificationSuccessCount += 1;
+      } else {
+        source.liveProbe = {
+          transport: hasConfiguredMcpRemoteBridge() ? "stdio-bridge" : "direct-sse",
+          error: error.message,
+          fallback: githubEvidence,
+        };
+        source.evidenceGrade = "PARTIAL";
+        source.exactUpstreamMapping = source.repo;
+        blockers.push(
+          `Approved source verification failed for ${source.repo}: MCP ${error.message}; GitHub fallback ${githubEvidence.error ?? githubEvidence.status}`,
+        );
+      }
     } finally {
       await client.close().catch(() => {});
     }
@@ -1385,6 +1608,7 @@ export async function runSage() {
   const existing = await readJson(getRuntimeWritePath("evidence", "sources.json"));
   existing.items = sourceEntries;
   await writeJson(getRuntimeWritePath("evidence", "sources.json"), existing);
+  await writeLibraryDossiers({ entries: registryEvidence, sourceEntries });
 
   const requiredSources = sourceEntries.filter((source) => source.sourceRole !== "discovery");
   const verified =
@@ -1396,6 +1620,72 @@ export async function runSage() {
         : "No live MCP verification succeeded, so evidence remains unverified.",
     );
   }
+  const candidateMatrix = buildSageCandidateMatrix({
+    idea,
+    profile: projectProfile,
+    technologyMatrix,
+    sourceEntries: [
+      ...sourceEntries,
+      ...verifiedRegistryEvidence.map((entry) => ({
+        repo: entry.package,
+        endpoint: entry.sourceUrl,
+        category: `library-registry:${entry.registry}`,
+        sourceRole: "authoritative",
+        evidenceGrade: "VERIFIED",
+        liveProbe: {
+          transport: "official-library-registry",
+          serverVersion: entry.latestVersion ?? "unknown",
+          sampleText: `${entry.authority} metadata for ${entry.package}`,
+          license: entry.license,
+          repository: entry.repository,
+          documentation:
+            entry.homepage ?? `https://github.com/${githubRepositoryIdentity(entry.repository)}`,
+          latestVersion: entry.latestVersion,
+        },
+        candidate: entry.package,
+        registry: entry.registry,
+        latestVersion: entry.latestVersion,
+        license: entry.license,
+        repository: entry.repository,
+        documentation:
+          entry.homepage ?? `https://github.com/${githubRepositoryIdentity(entry.repository)}`,
+        exactUpstreamMapping: githubRepositoryIdentity(entry.repository),
+        homepage: entry.homepage,
+        registryRecord: entry,
+      })),
+    ],
+  });
+  await writeJson(
+    getRuntimeWritePath("evidence", "sage", "candidate-matrix.json"),
+    candidateMatrix,
+  );
+  await writeJson(getRuntimeWritePath("evidence", "sage", "source-lock.json"), {
+    schemaVersion: "1.0.0",
+    record_type: "sage_source_lock",
+    sources: [
+      ...sourceEntries.map((source) => ({
+        repo: source.repo,
+        endpoint: source.endpoint,
+        role: source.sourceRole,
+        evidenceGrade: source.evidenceGrade,
+        commit: source.liveProbe?.commit ?? source.localSourceSnapshot?.gitCommit ?? null,
+      })),
+      ...verifiedRegistryEvidence.map((entry) => ({
+        repo: entry.package,
+        endpoint: entry.sourceUrl,
+        role: "authoritative-library-registry",
+        evidenceGrade: entry.status,
+        registry: entry.registry,
+        version: entry.latestVersion,
+        license: entry.license,
+        repository: entry.repository,
+      })),
+    ],
+  });
+  await writeTextAtomically(
+    getRuntimeWritePath("evidence", "sage", "claim-receipts.jsonl"),
+    `${candidateMatrix.candidates.flatMap((candidate) => candidate.claims.map((claim) => JSON.stringify({ candidate: candidate.candidate, ...claim }))).join("\n")}\n`,
+  );
   await writeEvidenceSpec({
     idea,
     sourceEntries,
@@ -1403,12 +1693,13 @@ export async function runSage() {
     verified,
     blockers,
     runtimeSummary,
+    candidateMatrix,
   });
   await appendDecision({
     kind: "skill",
     skill: "$sage",
     decision:
-      "Bound architectural choices to approved sources using local core-source snapshots first, with GitMCP only as refresh/provenance fallback",
+      "Bound architectural choices to approved sources using local snapshots, official registries, and pinned upstream content",
     status: verified ? "VERIFIED" : sourceEntries.length > 0 ? "PARTIAL" : "MISSING",
     evidence: [
       {
@@ -1417,7 +1708,16 @@ export async function runSage() {
       },
       ...sourceEntries,
     ],
-    blockers: requiredSources.length > 0 ? blockers : ["No approved GitMCP sources configured"],
+    blockers:
+      requiredSources.length > 0 || registryUnavailable.length > 0
+        ? [
+            ...blockers,
+            ...registryUnavailable.map(
+              (entry) =>
+                `${entry.registry} metadata unavailable for ${entry.package}: ${entry.error ?? `HTTP ${entry.httpStatus}`}`,
+            ),
+          ]
+        : ["No approved evidence sources configured"],
     next_allowed_triggers: verified ? ["$flow"] : ["mcp/servers.json", "$sage"],
   });
 
@@ -1428,7 +1728,7 @@ export async function runSage() {
     gate: "$sage",
     trackStatus: verified ? "COMPLETED" : "BLOCKED",
     globalStatus: verified ? "COMPLETED" : "LOCKED",
-    blockers: requiredSources.length > 0 ? blockers : ["No approved GitMCP sources configured"],
+    blockers: requiredSources.length > 0 ? blockers : ["No approved evidence sources configured"],
     nextTriggers: verified ? ["$flow"] : ["$sage"],
     details: {
       evidence_grade: verified ? "VERIFIED" : sourceEntries.length > 0 ? "PARTIAL" : "MISSING",
@@ -1461,6 +1761,8 @@ export async function runFlow() {
     blockers.push("Workers exist without registered workspaces.");
   }
   const actors = ["leader", "worker", "guidance_stack", "hook_dispatcher", "workspace_manager"];
+  const scenarioProbe = runBoundedFlowRecoveryProbe();
+  await writeJson(getRuntimeWritePath("evidence", "flow", "scenario-probe.json"), scenarioProbe);
   const logicMap = {
     actors,
     decision:
@@ -1473,10 +1775,56 @@ export async function runFlow() {
       "idea -> architecture -> evidence -> logic -> security -> experience -> build",
       "logic review must stop if runtime artifacts are invalid or worker/workspace integrity breaks",
     ],
+    transitions: [
+      {
+        name: "manager-dispatch",
+        preconditions: "control plane valid and next lane eligible",
+        result: "one owning lane receives bounded work",
+        failure: "block and preserve the manager receipt",
+        owner: "leader",
+      },
+      {
+        name: "lane-completion",
+        preconditions: "lane evidence is fresh",
+        result: "lane status advances",
+        failure: "remain locked with exact next trigger",
+        owner: "owning lane",
+      },
+      {
+        name: "recovery",
+        preconditions: "failure receipt identifies a reversible path",
+        result: "retry or compensation is bounded",
+        failure: "stop before an irreversible side effect",
+        owner: "leader",
+      },
+    ],
+    invariants: [
+      "A transition has one owning lane and one explicit next state.",
+      "Retries are bounded and cannot duplicate an irreversible side effect.",
+      "Observed runtime behavior is not inferred from a proposed diagram.",
+    ],
+    raceRisks: [
+      "Concurrent manager runs share the runtime lock and must not write conflicting release state.",
+      "Stale worker proposals remain pending until leader review.",
+    ],
+    failureMatrix: [
+      "duplicate delivery: idempotency key or duplicate receipt is required",
+      "stale observation: refresh runtime state before dispatching a new action",
+      "timeout: bounded retry or explicit blocker with owning lane",
+      "cancellation: stop new side effects and preserve the resumable receipt",
+      "partial completion: record completed work and do not replay irreversible steps",
+    ],
     failureFlows:
       blockers.length > 0
         ? blockers
         : ["No blocking failure flow detected in the current runtime snapshot."],
+    scenarioProbe: {
+      recordType: scenarioProbe.recordType,
+      scenarioId: scenarioProbe.scenarioId,
+      status: scenarioProbe.status,
+      evidencePath: ".ma/evidence/flow/scenario-probe.json",
+      observations: scenarioProbe.observations,
+    },
     evidence: [
       `actors observed: ${actors.length}`,
       `pending mailbox proposals: ${runtimeSummary.pendingMailboxCount}`,
@@ -1525,6 +1873,16 @@ export async function runVet() {
   const cveLog = await readJson(getRuntimeWritePath("evidence", "cves.json"));
   const packageExposureFindings = await scanLockfilePackageExposure();
   const policyFindings = await validateMcpPolicyExposure();
+  const vetCompositionPlan = createVetCompositionPlan({
+    subject: getRepoRoot(),
+    objective: "security review of the current implementation and MCP surface",
+    assets: ["dependency", "MCP", "runtime state", "credentials", "logs"],
+    boundaries: ["leader authority", "provider boundary", "browser origin"],
+  });
+  await writeJson(
+    getRuntimeWritePath("evidence", "vet", "skill-composition-plan.json"),
+    vetCompositionPlan,
+  );
   const criticalPackageExposure = packageExposureFindings.filter(
     (finding) => finding.severity === "critical",
   );
@@ -1553,6 +1911,11 @@ export async function runVet() {
             "published docs vs private `.ma` execution state",
           ],
           acceptedRisks: ["No accepted risk: blocking package exposure must be remediated."],
+          attackPaths: ["A vulnerable package reaches a published artifact through the lockfile."],
+          requiredControls: ["Pin and remediate the dependency; rerun the bounded exposure scan."],
+          verificationSteps: [
+            "Inspect lockfile exposure output and require a clean build-readiness result.",
+          ],
         }
       : {
           severity: policyFindings.length > 0 ? "WARNING" : "INFO",
@@ -1572,6 +1935,15 @@ export async function runVet() {
             : [
                 "Security evidence still requires explicit approval or remediation before promotion.",
               ],
+          attackPaths: [
+            "Unverified MCP or provider context could cross a trust boundary through a runtime hook.",
+          ],
+          requiredControls: [
+            "Require explicit authority metadata, redaction, and a fresh Vet receipt before promotion.",
+          ],
+          verificationSteps: [
+            "Run the MCP policy validator and inspect the resulting audit and CVE receipts.",
+          ],
         };
   auditLog.items.push(finding, ...packageExposureFindings, ...policyFindings);
   await writeJson(getRuntimeWritePath("evidence", "audits.json"), auditLog);
@@ -1600,6 +1972,7 @@ export async function runVet() {
   }
   await writeSecuritySpec({
     finding,
+    compositionPlan: vetCompositionPlan,
     auditCount: auditLog.items.length,
     cveCount: cveLog.items.length,
     runtimeSummary,
@@ -1700,6 +2073,18 @@ export async function runVibe() {
     ],
     userFriction: [
       "The gated sequence is explicit, but users still need clearer build-loop feedback once execution starts.",
+    ],
+    journeyStates: [
+      "discovery: user can identify the canonical MA entrypoint",
+      "waiting: user receives the current lane and bounded next action",
+      "error: failed evidence names the owning lane and repair trigger",
+      "recovery: rerun resumes from persisted .ma state without duplicating work",
+      "success: user receives a receipt and exact next trigger",
+    ],
+    accessibilityChecks: [
+      "WCAG 1.4.3 Contrast (Minimum): CLI output remains readable without color; hosted surfaces require contrast verification.",
+      "WCAG 2.1.1 Keyboard and 2.4.3 Focus Order: interactive host surfaces require keyboard navigation checks.",
+      "WCAG 4.1.3 Status Messages: waiting, error, and success announcements require named verification.",
     ],
     approved: reviewApproved || runtimeApproved,
   };
@@ -2144,6 +2529,7 @@ async function runMaestroUnlocked({
   }
 
   if (managerRun.state === "dispatching" || managerRun.state === "running") {
+    await assertCaseStudyGate(getRepoRoot());
     updateManagerRunTimestamps(managerRun, { state: "completed" });
     await saveManagerRunRegistry(registry);
   }
@@ -2364,6 +2750,8 @@ async function runInitUnlocked({
     "collections.json",
     "fallback.json",
     "source-registry.json",
+    "library-registries.json",
+    "library-collections.json",
     "local-capabilities.json",
   ]) {
     templateCopies.push([
@@ -2378,6 +2766,7 @@ async function runInitUnlocked({
 
   await seedRuntimeArtifacts();
   const projectIndex = await refreshProjectIndex(repoRoot);
+  const registeredWorkspace = await registerWorkspace({ root: repoRoot, projectIndex });
   report.context = {
     path: path.relative(repoRoot, getRuntimeWritePath("context", "project-index.json")),
     technologyMatrixPath: path.relative(
@@ -2398,6 +2787,7 @@ async function runInitUnlocked({
     },
     unknown: projectIndex.quality.gaps,
   };
+  report.workspace = registeredWorkspace;
 
   if (obsidianVault) {
     const embedded = await embedProjectContext({
@@ -2462,8 +2852,13 @@ async function runInitUnlocked({
     )}\n`,
   );
 
-  for (const [fileName, content] of Object.entries(workflowTemplates)) {
-    await writeFileIfMissing(getRuntimeWritePath("skills", fileName), content);
+  const runtimeSkillTemplates = await loadWorkflowTemplates();
+  for (const [fileName, content] of Object.entries(runtimeSkillTemplates)) {
+    report.files.push(
+      await syncRuntimeSkillTemplate(fileName, content, {
+        refresh,
+      }),
+    );
   }
 
   await writeFileIfMissing(
@@ -2477,6 +2872,42 @@ async function runInitUnlocked({
   await writeFileIfMissing(
     path.join(getRepoRoot(), "mcp", "collections.json"),
     `${JSON.stringify({ schemaVersion: "0.1.0", collections: {} }, null, 2)}\n`,
+  );
+  await writeFileIfMissing(
+    path.join(getRepoRoot(), "mcp", "library-registries.json"),
+    `${JSON.stringify(
+      {
+        schemaVersion: "1.0.0",
+        recordType: "library_registry_catalog",
+        policy: {
+          readOnly: true,
+          registryMetadataIsCandidateEvidence: true,
+          registryMetadataUnlocksRecommendation: false,
+          exactPackageIdentityRequired: true,
+        },
+        registries: [],
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  await writeFileIfMissing(
+    path.join(getRepoRoot(), "mcp", "library-collections.json"),
+    `${JSON.stringify(
+      {
+        schemaVersion: "1.0.0",
+        recordType: "library_collection_catalog",
+        policy: {
+          readOnly: true,
+          registryMetadataIsObservedFact: true,
+          dossierUnlocksRecommendation: false,
+          unverifiedClaimsRemainUnknown: true,
+        },
+        collections: [],
+      },
+      null,
+      2,
+    )}\n`,
   );
   await writeFileIfMissing(
     path.join(getRepoRoot(), "mcp", "fallback.json"),
@@ -2651,6 +3082,46 @@ async function syncTemplateFile(src, dest, { refresh = false } = {}) {
   } catch (error) {
     throw new Error(`Unable to sync managed template ${relativePath}`, { cause: error });
   }
+}
+
+async function syncRuntimeSkillTemplate(fileName, content, { refresh = false } = {}) {
+  const destination = getRuntimeWritePath("skills", fileName);
+  const relativePath = path.relative(getRepoRoot(), destination);
+  const legacyContent = workflowTemplates[fileName];
+  const existingContent = await fs.readFile(destination, "utf8").catch((error) => {
+    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
+      return null;
+    }
+    throw error;
+  });
+
+  if (existingContent === null) {
+    await writeTextAtomically(destination, content);
+    return { path: relativePath, kind: "file", status: "created" };
+  }
+
+  if (existingContent === content) {
+    return { path: relativePath, kind: "file", status: "existing" };
+  }
+
+  const isKnownLegacyTemplate = existingContent === legacyContent;
+  if (refresh || isKnownLegacyTemplate) {
+    await writeTextAtomically(destination, content);
+    return {
+      path: relativePath,
+      kind: "file",
+      status: "refreshed",
+      warning:
+        isKnownLegacyTemplate && !refresh ? "legacy generated skill bridge upgraded" : undefined,
+    };
+  }
+
+  return {
+    path: relativePath,
+    kind: "file",
+    status: "skipped",
+    warning: "existing skill differs; rerun with --refresh to update it",
+  };
 }
 
 async function pathExists(target) {

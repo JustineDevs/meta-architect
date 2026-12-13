@@ -136,7 +136,7 @@ test("live agent verification separates runtime evidence from distribution evide
   assert.equal(report.results.length, 55);
   assert.equal(
     report.results.every((result) =>
-      ["runtime-verified", "distribution-only", "blocked"].includes(result.status),
+      ["host-probed", "distribution-only", "blocked"].includes(result.status),
     ),
     true,
   );
@@ -151,7 +151,7 @@ test("live agent verification runs non-executable JavaScript overrides through N
   try {
     process.env.MA_CODEX_BIN = command;
     const report = await verifyLiveAgentMatrix({ cwd: root, targets: ["codex"] });
-    assert.equal(report.results[0].status, "runtime-verified");
+    assert.equal(report.results[0].status, "host-probed");
     assert.equal(report.results[0].version, "fake-codex 1.0.0");
   } finally {
     if (previous === undefined) delete process.env.MA_CODEX_BIN;

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "caseStudyId": "library-dossiers-second-project-2026-12-12",
+  "capability": "$sage library registry and upstream dossiers",
+  "capabilities": ["$sage", "library-registry", "library-dossiers", "github-upstream-resolution"],
+  "scenario": "A maintainer evaluates the existing AmbiOS AI repository without installing Meta-Architect dependencies into that project and needs package facts plus immutable upstream provenance for Sage context.",
+  "userAction": "Copy the AmbiOS AI project into an isolated temporary workspace; run `ma setup`; record `ma idea \"Build and maintain AmbiOS AI as a secure, observable multi-package developer platform.\"`; run `$arch`; run `$sage` with live curated MCP disabled.",
+  "expectedOutcome": "Sage discovers the second project's declared technologies, queries official package registries, resolves GitHub package sources to full commits, verifies README or LICENSE content at those commits, writes reusable dossiers, and keeps packages without a source repository explicitly incomplete.",
+  "observedOutcome": "Setup completed. Arch completed after the project brief was recorded. Sage completed with evidence_status=VERIFIED and 15 library dossier records: 13 VERIFIED upstream records, two PARTIAL records for workspace-only packages, and no invented capability claims. Registry facts included versions, licenses, repositories, and npm integrity. GitHub REST rate limiting was handled by the official Atom commit-feed and raw-content fallback. The evidence gate verified the pinned GitHub and registry sources without GitMCP; package registry/source facts still do not prove security, operations, or workload fit.",
+  "environment": "AmbiOS AI copied to an isolated temporary directory; Meta-Architect checkout; Node.js 22.23.2; official npm registry and GitHub API/Atom/raw endpoints; MA_DISABLE_LIVE_MCP=1; no source-project mutation or credentials.",
+  "evidence": [
+    "ma setup -> completed",
+    "ma idea -> idea_status=CLEAR",
+    "ma run '$arch' -> architecture_status=APPROVED",
+    "ma run '$sage' -> completed; evidence_status=VERIFIED",
+    ".ma/evidence/sage/library-dossiers/index.json -> count=15, verified=13, partial=2",
+    ".ma/evidence/sage/library-dossiers/javascript/dotenv.json -> registry VERIFIED, upstream VERIFIED, full commit recorded",
+    ".ma/evidence/sage/library-dossiers/javascript/@ambios-ai workspace records -> upstream MISSING, explicitly not fabricated",
+    "node --test test/github-source.test.js test/library-registry.test.js test/library-dossiers.test.js -> all passed"
+  ],
+  "evidenceByCapability": {
+    "$sage": [
+      "ma run '$sage' -> completed",
+      ".ma/release.json -> evidence_status=PARTIAL with explicit blockers"
+    ],
+    "library-registry": [
+      ".ma/evidence/sage/library-registry-evidence.json -> 15 official registry entries"
+    ],
+    "library-dossiers": [
+      ".ma/evidence/sage/library-dossiers/index.json -> 15 records, 13 VERIFIED, 2 PARTIAL"
+    ],
+    "github-upstream-resolution": [
+      ".ma/evidence/sage/library-dossiers/javascript/dotenv.json -> full commit and github-raw content transport",
+      "GitHub Atom fallback test -> rate-limited REST does not erase provenance"
+    ]
+  },
+  "limitations": "This proves reusable package evidence and upstream provenance on a second project. It does not approve any technology recommendation, prove package runtime behavior, or replace project-specific security, operations, migration, and workload verification. Curated reference sources remain separately governed by their pinned source records and MCP policy.",
+  "status": "Proven",
+  "implementationFingerprint": "706ad4dde230a9d5b5a9b0e1ab80b47b80539e645229845001a9b27fc65ca707",
+  "recordedAt": "2026-12-12T13:20:00.000Z"
+}

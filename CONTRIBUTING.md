@@ -243,6 +243,18 @@ New behavior should include a focused regression test or a documented reason
 why a test is not applicable. Pull requests are reviewed through the required
 CI and security workflows before integration.
 
+### Mandatory real-world case study for Meta-Architect code
+
+When a PR changes Meta-Architect's own runtime, skills, MCP server, vendor
+adapters, CLI, packaging, or release behavior, the changed capability must
+pass a realistic end-to-end case study before it can be described as working,
+complete, or release-ready. This does not apply to unrelated documentation
+edits, repository administration, or downstream projects built with MA.
+Automated tests prove implementation contracts but do not replace a real
+workflow demonstration. Follow the [Real-World Case-Study
+Mandate](./docs/qa/real-world-case-study.md), record reproducible evidence,
+and link it from the PR.
+
 If a PR changes skills, release automation, package metadata, or `.github/workflows`, it should be treated as release-sensitive.
 
 ### Base branch policy
@@ -318,6 +330,11 @@ And verify:
 ## Release rule
 
 Meta-Architect is production-oriented. If a change makes the repository less inspectable, less reproducible, or less strict about gates and evidence, it should not be merged until that regression is corrected.
+
+The real-world case-study mandate applies to Meta-Architect code and release
+claims. A changed MA capability is not considered real merely because its unit
+tests pass; its intended public workflow must pass a reproducible case study
+with inspectable evidence.
 
 ## Reporting
 

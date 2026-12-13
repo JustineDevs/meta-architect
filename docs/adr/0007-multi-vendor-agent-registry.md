@@ -1,7 +1,7 @@
 # ADR 0007: Multi-Vendor Agent Registry with Symlink-First Distribution
 
-**Status:** Accepted  
-**Date:** 2026-08-24  
+**Status:** Accepted
+**Date:** 2026-08-24
 **Deciders:** justinedevs
 
 ## Context

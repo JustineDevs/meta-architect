@@ -1,8 +1,8 @@
 # ADR 0001: Meta-Architect as Codex Skills System
 
-**Status:** Accepted  
-**Date:** 2026-08-22  
-**Author:** justinedevs  
+**Status:** Accepted
+**Date:** 2026-08-22
+**Author:** justinedevs
 **Deciders:** justinedevs
 
 ### Context
@@ -39,4 +39,3 @@ The core compatibility logic will be extracted into a separate SDK (`@jstn-sdk/a
 **Neutral:**
 - CLI wrapper (`ma`) is thin and delegates to SDK
 - Skills are portable Markdown that other tools can read
-

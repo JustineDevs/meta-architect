@@ -105,15 +105,18 @@ test("project copies exclude generated directories", async (t) => {
   t.after(() => Promise.all([removeTestNamespace(source), removeTestNamespace(target)]));
   await fs.mkdir(path.join(source, "node_modules"), { recursive: true });
   await fs.mkdir(path.join(source, ".git"), { recursive: true });
+  await fs.mkdir(path.join(source, "public"), { recursive: true });
   await fs.writeFile(path.join(source, "README.md"), "small\n");
   await fs.mkdir(path.join(source, "src", "nested"), { recursive: true });
   await fs.writeFile(path.join(source, "src", "nested", "index.ts"), "export {}\n");
   await fs.writeFile(path.join(source, "node_modules", "ignored.js"), "large\n");
+  await fs.writeFile(path.join(source, "public", "generated.js"), "generated\n");
   const result = await copyProjectFixture(source, target);
   assert.ok(["reflink", "rsync", "copy"].includes(result.strategy));
   await fs.access(path.join(target, "README.md"));
   await fs.access(path.join(target, "src", "nested", "index.ts"));
   await assert.rejects(fs.access(path.join(target, "node_modules")));
+  await assert.rejects(fs.access(path.join(target, "public")));
 
   const fallbackTarget = createTestNamespace("copy-rsync-fallback");
   t.after(() => removeTestNamespace(fallbackTarget));

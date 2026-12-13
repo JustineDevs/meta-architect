@@ -84,5 +84,6 @@
       "tools_triggered": null,
       "expected_output": "The plugin should not be invoked because it cannot perform destructive operations."
     }
-  ]
+  ],
+  "schemaVersion": "0.1.0"
 }

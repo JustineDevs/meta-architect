@@ -12,6 +12,7 @@
       "role": "authoritative",
       "repo": "obsidianmd/obsidian-api",
       "endpoint": "https://gitmcp.io/obsidianmd/obsidian-api",
+      "commit": "3dd534d82a0bba0cc383657c95d83fa351646d72",
       "allowedLanes": ["arch", "sage", "vibe"],
       "requiredClaims": ["source_identity", "content_match", "commit_pin", "license"]
     },
@@ -20,6 +21,7 @@
       "role": "reference",
       "repo": "obsidianmd/obsidian-sample-plugin",
       "endpoint": "https://gitmcp.io/obsidianmd/obsidian-sample-plugin",
+      "commit": "9bb372bc7f23d8b0e3cf0e2f3bb4c6ef26e63b34",
       "allowedLanes": ["sage", "flow", "vibe"],
       "requiredClaims": ["source_identity", "content_match", "commit_pin", "license"]
     },
@@ -28,6 +30,7 @@
       "role": "reference",
       "repo": "JuliusBrussee/caveman",
       "endpoint": "https://gitmcp.io/JuliusBrussee/caveman",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
       "allowedLanes": ["sage", "flow", "vet", "vibe", "build"],
       "requiredClaims": ["source_identity", "content_match", "commit_pin", "license"]
     },
@@ -36,6 +39,7 @@
       "role": "reference",
       "repo": "NirDiamant/Prompt_Engineering",
       "endpoint": "https://gitmcp.io/NirDiamant/Prompt_Engineering",
+      "commit": "cf3946445a66d86be4638e252ee3e63635c03172",
       "allowedLanes": ["arch", "sage", "flow", "vet", "vibe", "build"],
       "requiredClaims": ["source_identity", "content_match", "commit_pin", "license"]
     },
@@ -44,6 +48,7 @@
       "role": "reference",
       "repo": "software-architecture-guild/software-architecture-guild.github.io",
       "endpoint": "https://gitmcp.io/software-architecture-guild/software-architecture-guild.github.io",
+      "commit": "38f3b13ec0a99e95d4ddb721b53026e828653ab5",
       "allowedLanes": ["arch", "sage", "flow", "vibe"],
       "requiredClaims": ["source_identity", "content_match", "commit_pin", "license"]
     },
@@ -52,6 +57,7 @@
       "role": "reference",
       "repo": "google/building-secure-and-reliable-systems",
       "endpoint": "https://gitmcp.io/google/building-secure-and-reliable-systems",
+      "commit": "2a2ae3e0d4dbd288f9862ed47194f5b1b1ed7c3c",
       "allowedLanes": ["flow", "build"],
       "requiredClaims": ["source_identity", "content_match", "commit_pin", "license"]
     },
@@ -60,6 +66,7 @@
       "role": "authoritative",
       "repo": "OWASP/ASVS",
       "endpoint": "https://gitmcp.io/OWASP/ASVS",
+      "commit": "2b300716ebbef654788d0a14d6c878cecc70c2e9",
       "allowedLanes": ["vet", "sage"],
       "requiredClaims": ["source_identity", "content_match", "commit_pin", "license"]
     },
@@ -68,6 +75,7 @@
       "role": "authoritative",
       "repo": "w3c/wcag",
       "endpoint": "https://gitmcp.io/w3c/wcag",
+      "commit": "71c891a49f50f58766597a8980f6b2d2eedd5679",
       "allowedLanes": ["vibe"],
       "requiredClaims": ["source_identity", "content_match", "commit_pin", "license"]
     },
@@ -76,6 +84,7 @@
       "role": "authoritative",
       "repo": "slsa-framework/slsa",
       "endpoint": "https://gitmcp.io/slsa-framework/slsa",
+      "commit": "618f5b2192aad8417a8ee8ccb9e3f27d05c0e9b6",
       "allowedLanes": ["build", "vet"],
       "requiredClaims": ["source_identity", "content_match", "commit_pin", "license"]
     },

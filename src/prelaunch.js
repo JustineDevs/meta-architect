@@ -126,10 +126,8 @@ export async function choosePrelaunchInstall({
   }
   const rl = readline.createInterface({ input, output });
   try {
-    const answer = await rl.question(
-      `Install scope and targets [project:${suggested.join(",")}]: `,
-    );
-    const value = answer.trim() || `project:${suggested.join(",")}`;
+    const answer = await rl.question(`Install scope and targets [global:${suggested.join(",")}]: `);
+    const value = answer.trim() || `global:${suggested.join(",")}`;
     const [scope, targetValue] = value.split(":", 2);
     const targets = (targetValue || "codex")
       .split(",")
