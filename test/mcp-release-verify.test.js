@@ -24,12 +24,13 @@ test("canonical hosted MCP endpoint is consistent across release and plugin conf
   assert.doesNotMatch(pluginConfig, /https:\/\/ma\.jstn\.site\/mcp/);
 });
 
-test("MCP deployment security allows the assigned runtime hostname without disabling validation", () => {
+test("MCP deployment host validation is runtime-configured for hosted platforms", () => {
   const source = fs.readFileSync(path.join(root, "mcp", "meta-architect-mcp", "index.ts"), "utf8");
-  assert.match(source, /process\.env\.MCP_URL/);
-  assert.match(source, /allowedHosts: \[/);
-  assert.match(source, /allowedOrigins: \[/);
-  assert.match(source, /\.\.\.\(deploymentHost \? \[deploymentHost\] : \[\]\)/);
+  assert.match(source, /process\.env\.MCP_ALLOWED_HOSTS/);
+  assert.match(source, /host: "0\.0\.0\.0"/);
+  assert.match(source, /\.\.\.\(allowedHosts\.length > 0 \? \{ allowedHosts \} : \{\}\)/);
+  assert.doesNotMatch(source, /calm-cloud-0d8ea\.run\.mcp-use\.com/);
+  assert.doesNotMatch(source, /allowedOrigins: \[/);
 });
 
 async function runVerifier(version) {
