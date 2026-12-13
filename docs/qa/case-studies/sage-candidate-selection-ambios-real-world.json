@@ -31,6 +31,6 @@
   },
   "limitations": "This proves candidate discovery, normalization, provenance, comparison, and fail-closed recommendation behavior on a real second project. It does not claim that Hono or Fastify is suitable for production, and it does not replace runtime load, security, operations, migration, or owner-approved architecture checks.",
   "status": "Proven",
-  "implementationFingerprint": "a11bf089c886f662845104d5ceff2ea77bbb58bbac5a8a6b287cf92ca9f9583b",
+  "implementationFingerprint": "706ad4dde230a9d5b5a9b0e1ab80b47b80539e645229845001a9b27fc65ca707",
   "recordedAt": "2026-12-12T14:10:00.000Z"
 }

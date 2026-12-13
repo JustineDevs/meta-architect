@@ -33,6 +33,6 @@
   },
   "limitations": "This proves one current Codex host execution path. It does not prove Claude authentication, unavailable vendor binaries, every distribution-only host, hosted MCP registration, authenticated Jev routing, production deployment health, or professional penetration testing.",
   "status": "Proven",
-  "implementationFingerprint": "a11bf089c886f662845104d5ceff2ea77bbb58bbac5a8a6b287cf92ca9f9583b",
+  "implementationFingerprint": "706ad4dde230a9d5b5a9b0e1ab80b47b80539e645229845001a9b27fc65ca707",
   "recordedAt": "2026-12-12T12:49:09.133925Z"
 }
