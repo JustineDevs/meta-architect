@@ -14,4 +14,7 @@ jobs:
         with:
           api-key: ${{ secrets.MANUFACT_API_KEY }}
           server: e6d4861f-3cab-4436-ac04-663604194f66
-          branch: main
+          # This PR workflow checks the existing MA-MCP production deployment.
+          # An empty branch prevents the action from looking for a PR preview
+          # deployment that Manufact has not created yet.
+          branch: ""
