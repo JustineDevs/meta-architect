@@ -98,6 +98,7 @@
     "changeset:version": "changeset version && npm run release:surfaces",
     "changeset:publish": "npm run release:check && changeset publish",
     "release:meta": "node ./scripts/release-metadata.js",
+    "release:notes": "node ./scripts/release-notes.mjs",
     "release:surfaces": "node ./scripts/sync-release-surfaces.mjs",
     "release:verify": "node ./scripts/release-verify.js",
     "prd:adr:audit": "node ./scripts/prd-adr-audit.mjs",

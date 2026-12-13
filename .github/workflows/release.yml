@@ -153,16 +153,25 @@ jobs:
       - build-assets
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout release tag for release notes
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+
       - name: Download release assets
         uses: actions/download-artifact@v4
         with:
           name: meta-architect-release-assets-${{ env.RELEASE_TAG }}
           path: dist
 
+      - name: Generate consistent release notes
+        run: node scripts/release-notes.mjs --version "${RELEASE_TAG#v}" --output "$RUNNER_TEMP/release-notes.md"
+
       - name: Publish GitHub release assets
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
+          body_path: ${{ runner.temp }}/release-notes.md
           files: |
             dist/jstn-sdk-ma-*.tgz
             dist/meta-architect-skills.tgz
