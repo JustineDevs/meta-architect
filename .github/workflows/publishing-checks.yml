@@ -14,3 +14,4 @@ jobs:
         with:
           api-key: ${{ secrets.MANUFACT_API_KEY }}
           server: e6d4861f-3cab-4436-ac04-663604194f66
+          url: https://calm-cloud-0d8ea.run.mcp-use.com/mcp
