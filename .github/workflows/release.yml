@@ -11,8 +11,15 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: write
+  actions: write
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
 jobs:
-  release:
+  live-regression:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -36,13 +43,14 @@ jobs:
       - name: Require the tag to point at the production branch
         run: |
           git fetch origin main --quiet
+          release_commit="$(git rev-parse HEAD)"
           if [ "${{ github.event_name }}" = "push" ]; then
-            test "$(git rev-parse origin/main)" = "${GITHUB_SHA}" || {
+            test "$(git rev-parse origin/main)" = "$release_commit" || {
               echo "Release tags must point at the current origin/main commit."
               exit 1
             }
           else
-            git merge-base --is-ancestor "${GITHUB_SHA}" "origin/main" || {
+            git merge-base --is-ancestor "$release_commit" "origin/main" || {
               echo "Dispatched release tags must point at an ancestor of origin/main."
               exit 1
             }
@@ -62,9 +70,42 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: meta-architect-live-regression-${{ github.ref_name }}
+          name: meta-architect-live-regression-${{ env.RELEASE_TAG }}
           path: ${{ runner.temp }}/meta-architect-live-regression.json
-          if-no-files-found: error
+          if-no-files-found: warn
+
+  build-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+
+      - name: Validate release tag ancestry
+        run: |
+          git fetch origin main --quiet
+          release_commit="$(git rev-parse HEAD)"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            test "$(git rev-parse origin/main)" = "$release_commit" || {
+              echo "Release tags must point at the current origin/main commit."
+              exit 1
+            }
+          else
+            git merge-base --is-ancestor "$release_commit" "origin/main" || {
+              echo "Dispatched release tags must point at an ancestor of origin/main."
+              exit 1
+            }
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Install RPM tooling
         run: sudo apt-get update && sudo apt-get install -y rpm
@@ -89,10 +130,37 @@ jobs:
       - name: Validate release assets
         run: npm run release:assets
 
-      - name: Publish GitHub release asset
+      - name: Upload release assets for publication
+        uses: actions/upload-artifact@v4
+        with:
+          name: meta-architect-release-assets-${{ env.RELEASE_TAG }}
+          path: |
+            dist/meta-architect-skills.tgz
+            dist/*.deb
+            dist/*.pkg.tar.xz
+            dist/*.rpm
+            dist/SHA256SUMS
+            dist/sbom.spdx.json
+            dist/release-summary.json
+          if-no-files-found: error
+
+  publish-release:
+    if: ${{ needs.live-regression.result == 'success' && needs.build-assets.result == 'success' }}
+    needs:
+      - live-regression
+      - build-assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release assets
+        uses: actions/download-artifact@v4
+        with:
+          name: meta-architect-release-assets-${{ env.RELEASE_TAG }}
+          path: dist
+
+      - name: Publish GitHub release assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          tag_name: ${{ env.RELEASE_TAG }}
           files: |
             dist/meta-architect-skills.tgz
             dist/*.deb
