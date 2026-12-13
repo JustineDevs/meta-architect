@@ -82,7 +82,7 @@ for a clean install.
 
 <table>
   <tr><th>Record</th><th>Record</th><th>Record</th></tr>
-  <tr><td><a href="./qa/release-readiness-0.15.6.md">Release readiness for 0.15.6</a></td><td><a href="./qa/release-issue-gates-0.15.6.json">Release issue gates for 0.15.6</a></td><td><a href="../CHANGELOG.md">Current changelog</a></td></tr>
+  <tr><td><a href="./qa/release-readiness-0.15.7.md">Release readiness for 0.15.7</a></td><td><a href="./qa/release-issue-gates-0.15.7.json">Release issue gates for 0.15.7</a></td><td><a href="../CHANGELOG.md">Current changelog</a></td></tr>
 </table>
 
 Release-readiness files and live-regression JSON are evidence records. They are

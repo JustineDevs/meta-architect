@@ -1,8 +1,8 @@
-# Meta-Architect v0.15.6
+# Meta-Architect v0.15.7
 
 ## Summary
 
-`v0.15.6` is a maintenance and security-alignment patch. It does not add a
+`v0.15.7` is a maintenance and security-alignment patch. It does not add a
 new workflow lane or vendor capability.
 
 The tagged diff contains these concrete changes:
@@ -13,19 +13,19 @@ The tagged diff contains these concrete changes:
   package dependency tree.
 - Synchronizes the package, MCP server, Claude marketplace, plugin manifests,
   Obsidian manifest, support bundle, docs, demo, and release fixtures to
-  `0.15.6`.
+  `0.15.7`.
 - Updates release-policy references and package-install smoke fixtures so they
-  validate the `0.15.6` artifact rather than `0.15.4`.
+  validate the `0.15.7` artifact rather than `0.15.4`.
 - Carries the release-readiness and issue-gate records forward to the
-  `0.15.6` filenames.
+  `0.15.7` filenames.
 
 Target package state:
-- npm package: `@jstn-sdk/ma@0.15.6`
+- npm package: `@jstn-sdk/ma@0.15.7`
 - npm registry state: verified by the release publication workflow, not asserted by this source file
-- publishability note: `0.15.5` is already published, so `0.15.6` is the next publishable package line
-- release tag: `v0.15.6`
+- publishability note: `0.15.5` is already published, so `0.15.7` is the next publishable package line
+- release tag: `v0.15.7`
 - GitHub release: published at
-  `https://github.com/JustineDevs/meta-architect/releases/tag/v0.15.6`
+  `https://github.com/JustineDevs/meta-architect/releases/tag/v0.15.7`
 
 ## Verification
 
@@ -36,7 +36,7 @@ Target package state:
 - `npm run linux:packages:smoke`
 - `npm run release:assets`
 - `npm run release:assets:generate` followed by `npm run release:assets` publishes and verifies `SHA256SUMS`, an SPDX SBOM, and `release-summary.json` alongside every asset.
-- `npm run live:regression -- --output docs/qa/live-regression-0.15.6.json` with `TYPESAFE_API_KEY` validates the real provider and mutation boundary before the release job publishes assets.
+- `npm run live:regression -- --output docs/qa/live-regression-0.15.7.json` with `TYPESAFE_API_KEY` validates the real provider and mutation boundary before the release job publishes assets.
 - Release binaries are generated in CI and published to the GitHub Release; `dist/` is intentionally not tracked, so stale versioned files cannot accumulate in Git.
 - `npm publish --dry-run --access public --ignore-scripts`
 - installed-package setup and launch smoke
@@ -52,12 +52,12 @@ This release is only considered real if:
 - helper skills stay non-gating and Meta-Architect-owned
 - the gated workflow remains coherent from `$arch` to `$build`
 - native playbooks and support-bundle references load correctly
-- release docs, changelog, package metadata, and workflows all remain aligned to `v0.15.6`
-- every `v0.15.6` issue in `docs/qa/release-issue-gates-0.15.6.json` is marked `passed` with implementation, verification, and production evidence
+- release docs, changelog, package metadata, and workflows all remain aligned to `v0.15.7`
+- every `v0.15.7` issue in `docs/qa/release-issue-gates-0.15.7.json` is marked `passed` with implementation, verification, and production evidence
 - the live regression evidence records a real Jev decision, completed source mutation, passing verification, completed execution receipt, and zero disallowed files
 
 Current release-readiness state:
-- `docs/qa/release-issue-gates-0.15.6.json` records all tracked `v0.15.6` issues as `passed` with implementation, verification, production proof, and labels
+- `docs/qa/release-issue-gates-0.15.7.json` records all tracked `v0.15.7` issues as `passed` with implementation, verification, production proof, and labels
 - local release gates passed before publish and must remain green for any follow-up PR
 - npm and GitHub publication: verify with the release workflow and registry/release checks after publishing
 - hosted MCP publication: run `npm run mcp:release:verify` after deploying `mcp/meta-architect-mcp`; it must report the same version as `package.json`

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.7
+
+### Patch Changes
+
+- [#177](https://github.com/JustineDevs/meta-architect/pull/177) [`fbb6db9`](https://github.com/JustineDevs/meta-architect/commit/fbb6db99a438354e8fe9e2e25137bca68393aa61) Thanks [@JustineDevs](https://github.com/JustineDevs)! - ### Fixed
+  
+  - Added byte-accurate `size` metadata to every generated MCP Skills resource so ChatGPT and other Skills-capable clients can validate and read the embedded skill bundle.
+  - Switched Changesets publishing to npm trusted publishing with GitHub Actions OIDC and provenance instead of an OTP-blocked long-lived npm token.
+
 ## v0.15.6
 
 ### Patch Changes
