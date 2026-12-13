@@ -45,4 +45,6 @@ jobs:
           title: "chore(release): version packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # npm trusted publishing uses this job's OIDC identity. The package
+          # must trust this workflow as a publisher in npm package settings.
+          NPM_CONFIG_PROVENANCE: "true"
