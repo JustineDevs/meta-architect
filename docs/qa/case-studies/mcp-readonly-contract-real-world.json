@@ -4,22 +4,23 @@
   "capability": "Meta-Architect MCP read-only protocol contract",
   "capabilities": ["mcp", "read-only-tools", "output-schema", "hosted-version-gate"],
   "scenario": "A user connects Meta-Architect to an MCP client and needs proof that the server exposes typed, non-destructive workflow guidance rather than repository mutation tools.",
-  "userAction": "Install the declared MCP dependencies, run the MCP server locally, send initialize and tools/list requests, and run the release verifier against the configured hosted endpoint.",
-  "expectedOutcome": "The local server reports the current package version, exposes only the two documented tools, includes strict input/output schemas and read-only annotations, and the hosted release check blocks if deployment version drift exists.",
-  "observedOutcome": "The local MCP server reported version 0.15.5 and exposed meta_architect_plan_next_action and meta_architect_get_guide. Both tools returned strict schemas with outputSchema, readOnlyHint=true, destructiveHint=false, idempotentHint=true, and openWorldHint=false. A real initialize request carrying the opaque Origin header used by hosted checkers returned HTTP 200 locally after the origin allowlist was removed, while explicit Host validation remained enabled. The prior Manufact deployment failed before MCP initialization with HTTP 403 because the origin allowlist rejected that request class; production deployment remains the final external verification step.",
-  "environment": "Meta-Architect checkout; mcp/meta-architect-mcp; Node.js 22.23.2; local mcp-use development server on 127.0.0.1:3199; configured hosted endpoint https://calm-cloud-0d8ea.run.mcp-use.com/mcp; no credentials, repository access, or mutation tools.",
+  "userAction": "Connect an MCP client to the configured production endpoint, send initialize and tools/list requests, enumerate skills, read every advertised skill resource, verify each digest, and run the Manufact production checklist.",
+  "expectedOutcome": "The production server reports the current package version, exposes only the two documented tools, includes strict input/output schemas and read-only annotations, and every advertised skill resource is readable with a matching digest.",
+  "observedOutcome": "The production MCP server reported version 0.15.6 and exposed meta_architect_plan_next_action and meta_architect_get_guide. Both tools returned strict schemas with outputSchema, readOnlyHint=true, destructiveHint=false, idempotentHint=true, and openWorldHint=false. All 12 advertised skills and all 29 referenced skill resources were readable, and every advertised SHA-256 digest matched the fetched content. The latest Manufact production checklist completed with score 96; its only remaining failure is the platform-specific ChatGPT skills-readability check, despite the direct MCP protocol and digest checks passing.",
+  "environment": "Meta-Architect production endpoint https://calm-cloud-0d8ea.run.mcp-use.com/mcp; @mcp-use/client 2.5.0; Node.js 22.23.2; no repository access, credentials, or mutation tools.",
   "evidence": [
     "mcp/meta-architect-mcp: npm ci -> 0 vulnerabilities",
     "mcp/meta-architect-mcp: npm run typecheck -> no type errors",
     "mcp/meta-architect-mcp: npm run build -> built index.ts",
-    "local initialize -> serverInfo.version=0.15.5",
+    "production initialize -> serverInfo.version=0.15.6",
     "local tools/list -> two tools with strict schemas, outputSchema, and read-only annotations",
-    "local initialize with Origin: null -> HTTP 200 after the origin-gate fix",
-    "Manufact deployment 4b9acc3a-24ad-4851-910b-3da2f83d0bc4 -> HTTP 403 before this fix"
+    "production skills/list -> 12 skills and 29 referenced resources",
+    "production resources/read -> all 29 resources readable with matching SHA-256 digests",
+    "Manufact production checklist 82cd274d-103d-4028-8a12-b794fd0a4aa5 -> completed, score 96"
   ],
   "evidenceByCapability": {
     "mcp": [
-      "local initialize -> meta-architect-mcp 0.15.5",
+      "production initialize -> meta-architect-mcp 0.15.6",
       "local tools/list -> two documented tools"
     ],
     "read-only-tools": [
@@ -28,12 +29,12 @@
     ],
     "output-schema": ["both tool definitions include strict inputSchema and outputSchema"],
     "hosted-version-gate": [
-      "Manufact deployment health check exposed the origin-validation failure before MCP initialization",
-      "production deployment verification remains pending after this fix"
+      "Manufact production checklist completed after the managed-edge host fix",
+      "ChatGPT-specific skills-readability check remains the only failed check"
     ]
   },
-  "limitations": "The local protocol and metadata contract, including the hosted-checker origin class, is proven. The existing MA-MCP production deployment must still redeploy this fix and pass its Manufact initialize check before hosted readiness can be claimed.",
+  "limitations": "The production protocol and resource-integrity contract is proven. Native ChatGPT skill activation is not claimed because Manufact still reports a platform-specific skills-readability failure; that checker result needs follow-up with Manufact or its exact client harness.",
   "status": "Proven",
-  "implementationFingerprint": "59b5ce33cc2dd14e16fc30a14ec9b8169f2539ac00d4a6e8df98978c32e29670",
+  "implementationFingerprint": "87c2f3ccc42828704fd5d3d87dc23419f642b054f14ccc68a5517130d4104e0b",
   "recordedAt": "2026-12-12T15:00:00.000Z"
 }

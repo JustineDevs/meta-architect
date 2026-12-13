@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
-import { createTestNamespace } from "../src/test-fixtures.js";
+import { createTestNamespace, removeTestNamespace } from "../src/test-fixtures.js";
 import { spawnPortable } from "./helpers/spawn-portable.js";
 import { copyProjectFixture as copyDir } from "./helpers/temp-repo.js";
 import { listRelativeFiles } from "./helpers/tree-parity.js";
@@ -13,6 +13,12 @@ const require = createRequire(import.meta.url);
 const packageVersion = require("../package.json").version;
 
 const repoRoot = process.cwd();
+
+function createCliTestNamespace(testContext, name) {
+  const root = createTestNamespace(name);
+  testContext.after(() => removeTestNamespace(root));
+  return root;
+}
 const cleanDecisions = {
   schemaVersion: "0.1.0",
   idea_status: "DRAFT",
@@ -89,8 +95,8 @@ function assertStdoutContainsIfAvailable(result, pattern) {
   }
 }
 
-test("ma status succeeds against the default scaffold", async () => {
-  const tempRoot = createTestNamespace("meta-architect-status");
+test("ma status succeeds against the default scaffold", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-status");
   await copyDir(repoRoot, tempRoot);
   await fs.mkdir(path.join(tempRoot, ".ma"), { recursive: true });
   await fs.writeFile(
@@ -112,8 +118,8 @@ test("ma status succeeds against the default scaffold", async () => {
   assert.equal(release.build_status, "LOCKED");
 });
 
-test("ma status --maestro-view shows scratchpad runtime telemetry", async () => {
-  const tempRoot = createTestNamespace("meta-architect-status-maestro");
+test("ma status --maestro-view shows scratchpad runtime telemetry", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-status-maestro");
   await copyDir(repoRoot, tempRoot);
   const outputPath = path.join(tempRoot, "maestro-view.txt");
   const setupResult = spawnPortable(process.execPath, [path.join(repoRoot, "bin/ma.js"), "setup"], {
@@ -149,8 +155,8 @@ test("ma status --maestro-view shows scratchpad runtime telemetry", async () => 
   assert.match(output, /Global status:/);
 });
 
-test("ma status --json --maestro-view emits one structured lane payload", async () => {
-  const tempRoot = createTestNamespace("meta-architect-status-maestro-json");
+test("ma status --json --maestro-view emits one structured lane payload", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-status-maestro-json");
   await copyDir(repoRoot, tempRoot);
   await fs.mkdir(path.join(tempRoot, ".ma"), { recursive: true });
   await fs.writeFile(
@@ -182,8 +188,8 @@ test("ma status --json --maestro-view emits one structured lane payload", async 
   assert.equal(typeof payload.maestro.nextAction, "string");
 });
 
-test("ma run $build fails closed against the default scaffold", async () => {
-  const tempRoot = createTestNamespace("meta-architect-build");
+test("ma run $build fails closed against the default scaffold", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-build");
   await copyDir(repoRoot, tempRoot);
   await fs.mkdir(path.join(tempRoot, ".ma"), { recursive: true });
   await fs.writeFile(
@@ -211,8 +217,8 @@ test("ma run $build fails closed against the default scaffold", async () => {
   assert.equal(decisions.decisions.at(-1).status, "BLOCKED");
 });
 
-test("ma run $build rejects corrupt decisions before rewriting build plan", async () => {
-  const tempRoot = createTestNamespace("meta-architect-build-corrupt");
+test("ma run $build rejects corrupt decisions before rewriting build plan", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-build-corrupt");
   await copyDir(repoRoot, tempRoot);
 
   const setupResult = spawnPortable(process.execPath, [path.join(repoRoot, "bin/ma.js"), "setup"], {
@@ -241,8 +247,8 @@ test("ma run $build rejects corrupt decisions before rewriting build plan", asyn
   assert.equal(afterBuildPlan, originalBuildPlan);
 });
 
-test("ma run $build rejects corrupt release before rewriting build plan", async () => {
-  const tempRoot = createTestNamespace("meta-architect-build-corrupt-release");
+test("ma run $build rejects corrupt release before rewriting build plan", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-build-corrupt-release");
   await copyDir(repoRoot, tempRoot);
 
   const setupResult = spawnPortable(process.execPath, [path.join(repoRoot, "bin/ma.js"), "setup"], {
@@ -271,8 +277,8 @@ test("ma run $build rejects corrupt release before rewriting build plan", async 
   assert.equal(afterBuildPlan, originalBuildPlan);
 });
 
-test("ma run $build rejects invalid runtime authority before rewriting build plan", async () => {
-  const tempRoot = createTestNamespace("meta-architect-build-invalid-authority");
+test("ma run $build rejects invalid runtime authority before rewriting build plan", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-build-invalid-authority");
   await copyDir(repoRoot, tempRoot);
 
   const setupResult = spawnPortable(process.execPath, [path.join(repoRoot, "bin/ma.js"), "setup"], {
@@ -304,8 +310,8 @@ test("ma run $build rejects invalid runtime authority before rewriting build pla
   assert.equal(afterBuildPlan, originalBuildPlan);
 });
 
-test("ma run $build points to runtime repair when runtime-only blockers exist", async () => {
-  const tempRoot = createTestNamespace("meta-architect-build-runtime-block");
+test("ma run $build points to runtime repair when runtime-only blockers exist", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-build-runtime-block");
   await copyDir(repoRoot, tempRoot);
 
   const setupResult = spawnPortable(process.execPath, [path.join(repoRoot, "bin/ma.js"), "setup"], {
@@ -353,8 +359,8 @@ test("ma run $build points to runtime repair when runtime-only blockers exist", 
   assert.match(buildPlan, /repair runtime artifacts/);
 });
 
-test("ma run $maestro executes the next eligible gated work and persists manager state", async () => {
-  const tempRoot = createTestNamespace("meta-architect-maestro");
+test("ma run $maestro executes the next eligible gated work and persists manager state", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-maestro");
   await copyDir(repoRoot, tempRoot);
   const setupResult = spawnPortable(process.execPath, [path.join(repoRoot, "bin/ma.js"), "setup"], {
     cwd: tempRoot,
@@ -421,8 +427,8 @@ test("ma run $maestro executes the next eligible gated work and persists manager
   assert.equal(maestroState.schemaVersion, "0.1.0");
 });
 
-test("ma setup seeds canonical .ma runtime state", async () => {
-  const tempRoot = createTestNamespace("meta-architect-setup");
+test("ma setup seeds canonical .ma runtime state", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-setup");
   await copyDir(repoRoot, tempRoot);
   const result = spawnPortable(process.execPath, [path.join(repoRoot, "bin/ma.js"), "setup"], {
     cwd: tempRoot,
@@ -460,8 +466,8 @@ test("ma setup seeds canonical .ma runtime state", async () => {
   await fs.access(path.join(tempRoot, "scripts", "active-autonomy-hook.mjs"));
 });
 
-test("ma init emits the structured scaffold report", async () => {
-  const tempRoot = createTestNamespace("meta-architect-init");
+test("ma init emits the structured scaffold report", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-init");
   await copyDir(repoRoot, tempRoot);
 
   const result = spawnPortable(process.execPath, [path.join(repoRoot, "bin/ma.js"), "init"], {
@@ -475,8 +481,8 @@ test("ma init emits the structured scaffold report", async () => {
   assert.match(result.stdout, /(created|existing|refreshed): .*scripts\/active-autonomy-hook\.mjs/);
 });
 
-test("ma setup --json reports structured artifact statuses and refreshes drift", async () => {
-  const tempRoot = createTestNamespace("meta-architect-setup-json");
+test("ma setup --json reports structured artifact statuses and refreshes drift", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-setup-json");
   await copyDir(repoRoot, tempRoot);
 
   const firstResult = spawnPortable(
@@ -542,8 +548,8 @@ test("ma setup --json reports structured artifact statuses and refreshes drift",
   );
 });
 
-test("ma bootstrap repairs packaged assets and local scaffold for a new checkout", async () => {
-  const tempRoot = createTestNamespace("meta-architect-bootstrap");
+test("ma bootstrap repairs packaged assets and local scaffold for a new checkout", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-bootstrap");
   const codexHome = path.join(tempRoot, "codex-home");
   await copyDir(repoRoot, tempRoot);
   const codexBin = await writeFakeCodexCli(tempRoot);
@@ -589,8 +595,8 @@ test("ma bootstrap repairs packaged assets and local scaffold for a new checkout
   await fs.access(path.join(tempRoot, ".ma", "context", "project.md"));
 });
 
-test("ma bootstrap --init-mcp seeds starter MCP files when local MCP config is empty", async () => {
-  const tempRoot = createTestNamespace("meta-architect-bootstrap-mcp");
+test("ma bootstrap --init-mcp seeds starter MCP files when local MCP config is empty", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-bootstrap-mcp");
   const codexHome = path.join(tempRoot, "codex-home");
   await copyDir(repoRoot, tempRoot);
   const codexBin = await writeFakeCodexCli(tempRoot);
@@ -642,8 +648,8 @@ test("ma bootstrap --init-mcp seeds starter MCP files when local MCP config is e
   assert.equal(servers.servers.length > 0, true);
 });
 
-test("ma doctor reports a ready environment after bootstrap", async () => {
-  const tempRoot = createTestNamespace("meta-architect-doctor");
+test("ma doctor reports a ready environment after bootstrap", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-doctor");
   const codexHome = path.join(tempRoot, "codex-home");
   await copyDir(repoRoot, tempRoot);
   const codexBin = await writeFakeCodexCli(tempRoot);
@@ -720,8 +726,8 @@ test("ma welcome prints bounded onboarding next steps", async () => {
   assertStdoutContainsIfAvailable(result, /Meta-Architect welcome|ma doctor/);
 });
 
-test("ma launcher delegates non-native commands to codex and strips compatibility flags", async () => {
-  const tempRoot = createTestNamespace("meta-architect-launcher");
+test("ma launcher delegates non-native commands to codex and strips compatibility flags", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-launcher");
   const codexHome = path.join(tempRoot, "codex-home");
   await copyDir(repoRoot, tempRoot);
   const outputPath = path.join(tempRoot, "codex-output.json");
@@ -750,8 +756,8 @@ test("ma launcher delegates non-native commands to codex and strips compatibilit
   assert.deepEqual(output.argv, ["--model", "gpt-5.4", "hello"]);
 });
 
-test("ma launcher delegates non-native commands to the selected MA_AGENT host", async () => {
-  const tempRoot = createTestNamespace("meta-architect-selected-agent");
+test("ma launcher delegates non-native commands to the selected MA_AGENT host", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-selected-agent");
   await copyDir(repoRoot, tempRoot);
   const outputPath = path.join(tempRoot, "agent-output.json");
   const agentBin = await writeFakeCodex(tempRoot);
@@ -775,8 +781,8 @@ test("ma launcher delegates non-native commands to the selected MA_AGENT host", 
   await fs.access(path.join(tempRoot, ".agents", "skills", "meta-architect", "SKILL.md"));
 });
 
-test("ma installs but does not launch an installation-only IDE target", async () => {
-  const tempRoot = createTestNamespace("meta-architect-install-only-agent");
+test("ma installs but does not launch an installation-only IDE target", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-install-only-agent");
   const result = spawnPortable(process.execPath, [path.join(repoRoot, "bin/ma.js"), "hello"], {
     cwd: tempRoot,
     env: {
@@ -795,8 +801,8 @@ test("ma installs but does not launch an installation-only IDE target", async ()
   await fs.access(path.join(tempRoot, ".agents", "skills", "meta-architect", "SKILL.md"));
 });
 
-test("ma sdk-path prints the installed support bundle root", async () => {
-  const tempRoot = createTestNamespace("meta-architect-sdk-path");
+test("ma sdk-path prints the installed support bundle root", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-sdk-path");
   const codexHome = path.join(tempRoot, "codex-home");
   const outputPath = path.join(tempRoot, "sdk-path.txt");
   const result = spawnSync(
@@ -821,8 +827,8 @@ test("ma sdk-path prints the installed support bundle root", async () => {
   );
 });
 
-test("ma with no args delegates directly to codex", async () => {
-  const tempRoot = createTestNamespace("meta-architect-launcher-empty");
+test("ma with no args delegates directly to codex", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-launcher-empty");
   const codexHome = path.join(tempRoot, "codex-home");
   await copyDir(repoRoot, tempRoot);
   const outputPath = path.join(tempRoot, "codex-output.json");
@@ -843,8 +849,8 @@ test("ma with no args delegates directly to codex", async () => {
   assert.deepEqual(output.argv, []);
 });
 
-test("ma launcher preserves the delegated codex exit code", async () => {
-  const tempRoot = createTestNamespace("meta-architect-launcher-exit");
+test("ma launcher preserves the delegated codex exit code", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-launcher-exit");
   const codexHome = path.join(tempRoot, "codex-home");
   await copyDir(repoRoot, tempRoot);
   const codexBin = await writeFakeCodex(tempRoot, 7);
@@ -862,8 +868,8 @@ test("ma launcher preserves the delegated codex exit code", async () => {
   assert.equal(result.status, 7);
 });
 
-test("ma verify --architect uses the configured external architect reviewer", async () => {
-  const tempRoot = createTestNamespace("meta-architect-architect-verify");
+test("ma verify --architect uses the configured external architect reviewer", async (t) => {
+  const tempRoot = createCliTestNamespace(t, "meta-architect-architect-verify");
   const outputPath = path.join(tempRoot, "architect-verify.txt");
   const reviewerScript = path.join(tempRoot, "fake-architect-review.sh");
   await copyDir(repoRoot, tempRoot);

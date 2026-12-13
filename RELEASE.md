@@ -22,7 +22,7 @@ The tagged diff contains these concrete changes:
 Target package state:
 - npm package: `@jstn-sdk/ma@0.15.6`
 - npm registry state: verified by the release publication workflow, not asserted by this source file
-- publishability note: `0.15.4` is already published, so `0.15.6` is the next publishable package line
+- publishability note: `0.15.5` is already published, so `0.15.6` is the next publishable package line
 - release tag: `v0.15.6`
 - GitHub release: published at
   `https://github.com/JustineDevs/meta-architect/releases/tag/v0.15.6`

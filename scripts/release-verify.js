@@ -345,7 +345,10 @@ function main() {
   verifyCanonicalSemanticSurfaces({ version, gitTag });
 
   const changelog = readText("CHANGELOG.md");
-  assert(changelog.includes(`## ${gitTag}`), "CHANGELOG.md: missing current version heading");
+  assert(
+    changelog.includes(`## ${version}`) || changelog.includes(`## ${gitTag}`),
+    "CHANGELOG.md: missing current version heading",
+  );
 
   const release = readText("RELEASE.md");
   assert(release.includes(`# Meta-Architect ${gitTag}`), "RELEASE.md: wrong title version");
